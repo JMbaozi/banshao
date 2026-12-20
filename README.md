@@ -82,7 +82,7 @@ cd android
 .\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
 ```
 
-Debug APK 输出在 `android/app/build/outputs/apk/debug/app-debug.apk`。Android 默认连接 `https://spoon.yucol.top/api/v1/`，使用 App 专用 Bearer Token，不共享 Web Cookie。生产环境已有真实数据，联调不得运行清库或破坏性测试。
+可安装预览包使用 `preview` 构建（R8、资源压缩、Android 调试证书签名），输出在 `android/app/build/outputs/apk/preview/app-preview.apk`。`v0.0.1` 同时在 Web 登录页和 GitHub Releases 提供下载；正式签名会在后续稳定版启用。Android 默认连接 `https://spoon.yucol.top/api/v1/`，使用 App 专用 Bearer Token，不共享 Web Cookie。生产环境已有真实数据，联调不得运行清库或破坏性测试。
 
 ## 验证
 

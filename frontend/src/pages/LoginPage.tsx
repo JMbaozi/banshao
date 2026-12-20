@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import { Download, Eye, EyeOff, LogIn, Smartphone } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -112,6 +112,32 @@ export function LoginPage() {
           先开一间我们的厨房
         </Link>
       </p>
+      <div className="mt-7 border-t border-line pt-5">
+        <a
+          href="/downloads/banshao-android-v0.0.1-preview.apk"
+          download
+          className="group flex items-center gap-3 rounded-[var(--radius-md)] border border-line bg-surface/80 px-4 py-3 transition hover:border-primary/40 hover:bg-surface hover:shadow-[var(--shadow-card)]"
+        >
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#e8f0e2] text-herb">
+            <Smartphone className="size-6" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <strong className="flex items-center gap-1.5 text-sm text-ink">
+              下载 Android 预览版
+              <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary">
+                v0.0.1
+              </span>
+            </strong>
+            <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted">
+              Android 14 及以上 · 约 2.5MB · 开发预览签名
+            </span>
+          </span>
+          <Download className="size-4 shrink-0 text-primary transition group-hover:translate-y-0.5" />
+        </a>
+        <p className="mt-2 text-center text-[11px] leading-relaxed text-ink-muted">
+          当前为原生客户端首个开发预览版，登录后连接同一个半勺厨房。
+        </p>
+      </div>
     </div>
   );
 }

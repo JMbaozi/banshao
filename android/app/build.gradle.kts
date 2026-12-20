@@ -19,7 +19,7 @@ android {
         minSdk = 34
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.0.1"
         buildConfigField("String", "API_BASE_URL", "\"https://spoon.yucol.top/api/v1/\"")
     }
 
@@ -41,6 +41,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        create("preview") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            versionNameSuffix = "-preview"
+            matchingFallbacks += "release"
         }
     }
 

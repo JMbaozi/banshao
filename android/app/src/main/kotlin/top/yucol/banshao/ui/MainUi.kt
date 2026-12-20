@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import top.yucol.banshao.BuildConfig
 import top.yucol.banshao.data.CountsDto
 import top.yucol.banshao.data.DishCardDto
 import top.yucol.banshao.data.TonightItemDto
@@ -712,7 +713,7 @@ private fun SettingsTab(state: BanshaoUiState, onLogout: () -> Unit) {
             Text(if (state.busy) "正在退出…" else "退出当前账号", fontWeight = FontWeight.Bold)
         }
         Text(
-            "版本 0.1.0 · A1/A2 开发切片 · Token 保存在 Android Keystore 加密存储中",
+            "版本 ${BuildConfig.VERSION_NAME} · A1/A2 开发切片 · Token 保存在 Android Keystore 加密存储中",
             modifier = Modifier.padding(top = 16.dp),
             color = BanshaoColors.InkMuted,
             fontSize = 11.sp
