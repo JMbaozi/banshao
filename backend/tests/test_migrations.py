@@ -38,6 +38,9 @@ def test_initial_migration_creates_and_drops_full_p0_schema(
             "media",
             "version_media",
             "cook_logs",
+            "app_token_families",
+            "app_access_tokens",
+            "app_refresh_tokens",
             "alembic_version",
         } <= tables
 

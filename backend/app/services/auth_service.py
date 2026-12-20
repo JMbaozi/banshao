@@ -15,7 +15,7 @@ from app.core.security import (
     utcnow,
     verify_password,
 )
-from app.models import SessionRecord, SpaceMember, User
+from app.models import AppAccessToken, AppTokenFamily, SessionRecord, SpaceMember, User
 from app.schemas.auth import ChangePasswordRequest, LoginRequest, RegisterRequest
 from app.services.serializers import space_summary, user_public
 
@@ -28,7 +28,7 @@ class AuthResult:
     payload: dict[str, object]
 
 
-def _user_spaces(db: Session, user_id: str) -> list[dict[str, object]]:
+def user_spaces(db: Session, user_id: str) -> list[dict[str, object]]:
     rows = db.execute(
         select(SpaceMember)
         .where(SpaceMember.user_id == user_id)
@@ -89,7 +89,7 @@ def login(db: Session, payload: LoginRequest, ttl_days: int) -> AuthResult:
     db.commit()
     return AuthResult(
         token=token,
-        payload={"user": user_public(user), "spaces": _user_spaces(db, user.id)},
+        payload={"user": user_public(user), "spaces": user_spaces(db, user.id)},
     )
 
 
@@ -106,15 +106,33 @@ def update_profile(db: Session, user: User, nickname: str) -> dict[str, object]:
 
 
 def change_password(
-    db: Session, user: User, session_id: str, payload: ChangePasswordRequest
+    db: Session,
+    user: User,
+    payload: ChangePasswordRequest,
+    *,
+    current_cookie_session_id: str | None,
+    current_family_id: str | None,
 ) -> None:
     if not verify_password(payload.current_password, user.password_hash):
         raise AppError(401, "INVALID_CREDENTIALS", "当前密码不正确。")
     user.password_hash = hash_password(payload.new_password)
     user.updated_at = utcnow()
-    db.execute(
-        delete(SessionRecord).where(
-            SessionRecord.user_id == user.id, SessionRecord.id != session_id
+    session_query = delete(SessionRecord).where(SessionRecord.user_id == user.id)
+    if current_cookie_session_id is not None:
+        session_query = session_query.where(SessionRecord.id != current_cookie_session_id)
+    db.execute(session_query)
+
+    now = utcnow()
+    families = db.scalars(
+        select(AppTokenFamily).where(
+            AppTokenFamily.user_id == user.id,
+            AppTokenFamily.revoked_at.is_(None),
         )
-    )
+    ).all()
+    for family in families:
+        if current_family_id is not None and family.id == current_family_id:
+            continue
+        family.revoked_at = now
+        family.revoke_reason = "password_change"
+        db.execute(delete(AppAccessToken).where(AppAccessToken.family_id == family.id))
     db.commit()

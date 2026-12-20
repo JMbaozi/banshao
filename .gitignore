@@ -5,9 +5,9 @@
 !deploy/.env.production.example
 
 # Runtime data
-data/
-uploads/
-backups/
+/data/
+/uploads/
+/backups/
 *.db
 *.db-shm
 *.db-wal
@@ -32,6 +32,16 @@ coverage/
 .vite/
 playwright-report/
 test-results/
+
+# Android
+android/.gradle/
+android/local.properties
+android/**/build/
+android/**/*.iml
+android/.idea/
+android/release/
+*.jks
+*.keystore
 
 # Editors and operating systems
 .idea/

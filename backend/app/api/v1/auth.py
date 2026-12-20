@@ -4,16 +4,28 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_session, get_current_user
+from app.api.deps import (
+    AuthPrincipal,
+    get_auth_principal,
+    get_current_session,
+    get_current_user,
+)
+from app.core.errors import AppError
 from app.db.session import get_db
-from app.models import SessionRecord, Space, SpaceMember, User
+from app.models import AppTokenFamily, SessionRecord, Space, SpaceMember, User
+from app.schemas.app_auth import (
+    AppLoginRequest,
+    AppLogoutAllRequest,
+    AppRefreshRequest,
+    AppRegisterRequest,
+)
 from app.schemas.auth import (
     ChangePasswordRequest,
     LoginRequest,
     ProfileUpdateRequest,
     RegisterRequest,
 )
-from app.services import auth_service
+from app.services import app_auth_service, auth_service
 from app.services.serializers import space_summary, user_public
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -100,8 +112,66 @@ def update_me(
 @router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
 def change_password(
     payload: ChangePasswordRequest,
-    auth: tuple[User, SessionRecord] = Depends(get_current_session),
+    principal: AuthPrincipal = Depends(get_auth_principal),
     db: Session = Depends(get_db),
 ) -> Response:
-    auth_service.change_password(db, auth[0], auth[1].id, payload)
+    auth_service.change_password(
+        db,
+        principal.user,
+        payload,
+        current_cookie_session_id=principal.cookie_session_id,
+        current_family_id=principal.family_id,
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/app/register", status_code=status.HTTP_201_CREATED)
+def app_register(
+    payload: AppRegisterRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    return app_auth_service.register(db, payload, request.app.state.settings).payload
+
+
+@router.post("/app/login")
+def app_login(
+    payload: AppLoginRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    return app_auth_service.login(db, payload, request.app.state.settings).payload
+
+
+@router.post("/app/refresh")
+def app_refresh(
+    payload: AppRefreshRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    return app_auth_service.refresh(db, payload, request.app.state.settings).payload
+
+
+@router.post("/app/logout", status_code=status.HTTP_204_NO_CONTENT)
+def app_logout(
+    principal: AuthPrincipal = Depends(get_auth_principal),
+    db: Session = Depends(get_db),
+) -> Response:
+    if principal.kind != "bearer":
+        raise AppError(401, "TOKEN_INVALID", "请使用 App 登录凭证。")
+    family = db.get(AppTokenFamily, principal.family_id)
+    if family is not None:
+        app_auth_service.logout(db, family)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/app/logout-all", status_code=status.HTTP_204_NO_CONTENT)
+def app_logout_all(
+    payload: AppLogoutAllRequest,
+    principal: AuthPrincipal = Depends(get_auth_principal),
+    db: Session = Depends(get_db),
+) -> Response:
+    if principal.kind != "bearer" or principal.family_id is None:
+        raise AppError(401, "TOKEN_INVALID", "请使用 App 登录凭证。")
+    app_auth_service.logout_all(db, principal.user.id, principal.family_id, payload)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

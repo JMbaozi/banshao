@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     upload_dir: Path = ROOT_DIR / "data" / "uploads"
     backup_dir: Path = ROOT_DIR / "backups"
     session_ttl_days: int = Field(default=30, ge=1, le=365)
+    app_access_ttl_minutes: int = Field(default=15, ge=1, le=120)
+    app_refresh_ttl_days: int = Field(default=30, ge=1, le=180)
     session_cookie_name: str = "banshao_session"
     cookie_secure: bool = False
     max_upload_mb: int = Field(default=10, ge=1, le=100)

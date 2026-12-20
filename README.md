@@ -19,6 +19,7 @@
 - 响应式纸张感界面、移动端底部导航、PWA manifest 与离线应用壳。
 - Alembic 首版迁移、统一 problem+json 错误、请求 ID、健康检查与基础安全响应头。
 - 1Panel OpenResty 静态前端 + 回环地址后端容器、自动续期 HTTPS 与每日完整性备份。
+- Android 原生客户端工程底座：Kotlin 2.5、Compose 1.13、Backdrop Liquid Glass、Keystore 令牌存储与首版登录/空间/首页/菜单/记一笔/今晚界面。
 
 ## 本机环境
 
@@ -66,6 +67,23 @@ pnpm --dir frontend dev --host 127.0.0.1
 
 开发数据默认写入仓库根目录的 `data/banshao.db` 与 `data/uploads/`，两者都在 `.gitignore` 中。
 
+## Android 原生开发
+
+Android 工具链独立安装在用户目录，不提交到仓库。重新配置可运行：
+
+```powershell
+.\scripts\setup-android.ps1
+```
+
+当前固定 JDK 17、Kotlin 2.5.0、AGP 9.5.3、Compose 1.13.0、Backdrop 2.0.2、`minSdk 34 / compileSdk 37 / targetSdk 37`。JDK 使用华为云镜像，Android 命令行工具和 Gradle 使用腾讯云镜像，Maven 依赖优先使用阿里云镜像。
+
+```powershell
+cd android
+.\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+```
+
+Debug APK 输出在 `android/app/build/outputs/apk/debug/app-debug.apk`。Android 默认连接 `https://spoon.yucol.top/api/v1/`，使用 App 专用 Bearer Token，不共享 Web Cookie。生产环境已有真实数据，联调不得运行清库或破坏性测试。
+
 ## 验证
 
 一条命令执行后端 Ruff、mypy、pytest，以及前端 ESLint、TypeScript、Vitest 和生产构建：
@@ -108,7 +126,7 @@ docs/design/      产品与系统设计基线
 
 ## 当前阶段与后续
 
-本轮交付的是 **M0 工程底座 + M1 核心闭环 + M2 主要体验**，所有已列功能均有实际界面和后端规则，不是静态原型。
+Web 端已交付 **M0 工程底座 + M1 核心闭环 + M2 主要体验**；Android 已进入 A0/A1 验证和 A2 首个可安装切片，包含原生认证、空间、首页、菜单、记一笔与今晚推荐。首个 Release 包尚未签名，也未上架商店。
 
 以下仍属于后续加固项，不应把当前版本误称为“生产验收完成”：
 

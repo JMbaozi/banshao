@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import timedelta
+from typing import Literal
 
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
@@ -9,9 +11,18 @@ from app.core.errors import AppError
 from app.core.security import hash_token, utcnow
 from app.db.session import get_db
 from app.models import SessionRecord, SpaceMember, User
+from app.services.app_auth_service import authenticate_bearer
 
 
-def get_current_session(
+@dataclass(frozen=True)
+class AuthPrincipal:
+    user: User
+    kind: Literal["cookie", "bearer"]
+    cookie_session_id: str | None = None
+    family_id: str | None = None
+
+
+def _authenticate_cookie(
     request: Request, db: Session = Depends(get_db)
 ) -> tuple[User, SessionRecord]:
     token = request.cookies.get(request.app.state.settings.session_cookie_name)
@@ -40,10 +51,28 @@ def get_current_session(
     return user, record
 
 
+def get_current_session(
+    auth: tuple[User, SessionRecord] = Depends(_authenticate_cookie),
+) -> tuple[User, SessionRecord]:
+    return auth
+
+
+def get_auth_principal(request: Request, db: Session = Depends(get_db)) -> AuthPrincipal:
+    authorization = request.headers.get("Authorization")
+    if authorization is not None:
+        scheme, separator, token = authorization.partition(" ")
+        if not separator or scheme.lower() != "bearer" or not token.strip():
+            raise AppError(401, "TOKEN_INVALID", "登录凭证无效，请重新登录。")
+        user, family = authenticate_bearer(db, token.strip())
+        return AuthPrincipal(user=user, kind="bearer", family_id=family.id)
+    user, record = _authenticate_cookie(request, db)
+    return AuthPrincipal(user=user, kind="cookie", cookie_session_id=record.id)
+
+
 def get_current_user(
-    auth: tuple[User, SessionRecord] = Depends(get_current_session),
+    principal: AuthPrincipal = Depends(get_auth_principal),
 ) -> User:
-    return auth[0]
+    return principal.user
 
 
 def require_member(db: Session, space_id: str, user_id: str) -> SpaceMember:
