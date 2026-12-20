@@ -2,7 +2,7 @@
 
 两个人的自创菜单：把每次自创、改良、翻车与重做都留下来，形成一份只属于两个人的私房菜单。
 
-当前仓库已经从纯设计稿推进到**可运行的核心产品切片**。设计基线见 [产品与系统设计文档 v0.2](docs/design/banshao-design.md)。
+当前仓库已经从纯设计稿推进到**可运行的核心产品切片**。设计基线见 [产品与系统设计文档 v0.2](docs/design/banshao-design.md)，原生客户端方案见 [Android 客户端与后端适配设计 v0.1](docs/design/banshao-android-design.md)。
 
 线上地址：<https://spoon.yucol.top>
 
