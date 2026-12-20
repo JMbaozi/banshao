@@ -8,7 +8,7 @@
 >
 > 文档位置：`docs/design/banshao-design.md`
 >
-> 关联扩展：[Android 原生客户端与后端适配设计 v0.1](banshao-android-design.md)
+> 关联扩展：[Android 原生客户端与后端适配设计 v0.2](banshao-android-design.md)
 
 ## 0. 文档说明
 
