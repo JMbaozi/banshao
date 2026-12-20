@@ -22,6 +22,7 @@ venv/
 .mypy_cache/
 .ruff_cache/
 htmlcov/
+*.egg-info/
 
 # Node
 node_modules/
