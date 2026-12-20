@@ -19,7 +19,7 @@ async function createFirstSpace(page: Page, name = "我们的厨房") {
   const input = page.getByLabel("我们的空间叫什么");
   await input.fill(name);
   await page.getByRole("button", { name: "开火，开始记菜" }).click();
-  await expect(page).toHaveURL("http://127.0.0.1:5173/");
+  await expect(page).toHaveURL(/\/$/);
 }
 
 async function createDish(
@@ -63,7 +63,7 @@ test("双人闭环：邀请加入、照片、独立试吃", async ({ browser }) 
   await b.getByRole("button", { name: "用邀请加入" }).click();
   await b.locator("#invite-code").fill(inviteUrl);
   await b.getByRole("button", { name: "加入这间厨房" }).click();
-  await expect(b).toHaveURL("http://127.0.0.1:5173/");
+  await expect(b).toHaveURL(/\/$/);
   await b.getByRole("link", { name: "菜单" }).first().click();
   await b.getByRole("heading", { name: "微波炉巧克力蛋糕" }).click();
   await expect(b).toHaveURL(/\/dishes\//);

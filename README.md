@@ -4,6 +4,8 @@
 
 当前仓库已经从纯设计稿推进到**可运行的核心产品切片**。设计基线见 [产品与系统设计文档 v0.2](docs/design/banshao-design.md)。
 
+线上地址：<https://spoon.yucol.top>
+
 ## 现在可以做什么
 
 - 邮箱注册、登录、退出、保持会话；HttpOnly + SameSite Cookie，密码使用 Argon2id。
@@ -16,6 +18,7 @@
 - 首页概览、菜单搜索/筛选/排序、加权「今晚吃什么」、换一批、烹饪记录与最近做过。
 - 响应式纸张感界面、移动端底部导航、PWA manifest 与离线应用壳。
 - Alembic 首版迁移、统一 problem+json 错误、请求 ID、健康检查与基础安全响应头。
+- 1Panel OpenResty 静态前端 + 回环地址后端容器、自动续期 HTTPS 与每日完整性备份。
 
 ## 本机环境
 
@@ -109,9 +112,11 @@ docs/design/      产品与系统设计基线
 
 以下仍属于后续加固项，不应把当前版本误称为“生产验收完成”：
 
-- `deploy/` 下的 Docker Compose、Caddy、每日备份与恢复演练。
 - 独立 CLI 的 24 小时孤儿媒体/过期会话清理任务与备份共享锁。
+- 备份到 ECS 之外私有存储的异地同步；当前每日备份已落盘本机，但尚未配置异地副本。
 - 登录/注册限流的持久化或生产级实现。
 - 409 冲突专用弹窗（当前会明确提示且绝不覆盖，但交互仍是 Toast）、完整的版本草稿冲突恢复体验。
 - 由 OpenAPI 自动生成并校验 TypeScript 类型；当前 DTO 为手工对齐并已有 E2E 覆盖。
-- 100% P0 边界用例与真实 HTTPS/弱网/真机验收。
+- 100% P0 边界用例与弱网、iOS Safari/Android Chrome 多真机验收。
+
+生产部署目录、更新方式、备份恢复步骤见 [deploy/README.md](deploy/README.md)。
