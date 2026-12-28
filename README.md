@@ -19,7 +19,7 @@
 - 响应式纸张感界面、移动端底部导航、PWA manifest 与离线应用壳。
 - Alembic 首版迁移、统一 problem+json 错误、请求 ID、健康检查与基础安全响应头。
 - 1Panel OpenResty 静态前端 + 回环地址后端容器、自动续期 HTTPS 与每日完整性备份。
-- Android 原生客户端工程底座：Kotlin 2.5、Compose 1.13、Backdrop Liquid Glass、Keystore 令牌存储与首版登录/空间/首页/菜单/记一笔/今晚界面。
+- Android 原生客户端功能完整版：Kotlin、Compose 与 Liquid Glass 界面，覆盖账号与空间、首页、菜单筛选与翻车博物馆、菜品详情与版本时间线、完整版本编辑、照片上传、本地草稿、双人独立试吃、今晚推荐和烹饪记录。
 
 ## 本机环境
 
@@ -82,7 +82,13 @@ cd android
 .\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
 ```
 
-可安装预览包使用 `preview` 构建（R8、资源压缩、Android 调试证书签名），输出在 `android/app/build/outputs/apk/preview/app-preview.apk`。`v0.0.1` 同时在 Web 登录页和 GitHub Releases 提供下载；正式签名会在后续稳定版启用。Android 默认连接 `https://spoon.yucol.top/api/v1/`，使用 App 专用 Bearer Token，不共享 Web Cookie。生产环境已有真实数据，联调不得运行清库或破坏性测试。
+`preview` 构建用于开发验证，使用 Android 调试证书签名，输出在 `android/app/build/outputs/apk/preview/app-preview.apk`。正式包由 `android-v*` 标签触发 GitHub Actions：工作流恢复受保护的签名材料、构建 `release` APK、使用 `apksigner` 验签并发布 GitHub Release。签名密钥与口令只保存在仓库外的受保护位置及 GitHub Encrypted Secrets 中，不进入 Git。
+
+`android-v0.1.0` 是首个功能完整且使用正式发布证书签名的 Android 版本，可从 [GitHub Releases](https://github.com/JMbaozi/banshao/releases/tag/android-v0.1.0) 或 Web 登录页下载。Android 默认连接 `https://spoon.yucol.top/api/v1/`，使用 App 专用 Bearer Token，不共享 Web Cookie。生产环境已有真实数据，联调不得运行清库或破坏性测试。
+
+Android JVM 契约测试默认使用本地 Mock 响应；设置 `BANSHAO_INTEGRATION_BASE_URL` 后，会额外对一个隔离的后端执行注册、空间、图片、菜品、版本、试吃、烹饪、筛选、今晚与账号设置的完整原生接口流程。
+
+逐项功能对照、验收范围与签名说明见 [Android v0.1.0 功能对齐与发布记录](docs/android-v0.1.0.md)。
 
 ## 验证
 
@@ -126,7 +132,7 @@ docs/design/      产品与系统设计基线
 
 ## 当前阶段与后续
 
-Web 端已交付 **M0 工程底座 + M1 核心闭环 + M2 主要体验**；Android 已进入 A0/A1 验证和 A2 首个可安装切片，包含原生认证、空间、首页、菜单、记一笔与今晚推荐。首个 Release 包尚未签名，也未上架商店。
+Web 端已交付 **M0 工程底座 + M1 核心闭环 + M2 主要体验**；Android `v0.1.0` 已对齐当前 Web 的用户功能，并完成正式证书签名发布。Android 目前只面向 Android 14 及以上，尚未上架应用商店。
 
 以下仍属于后续加固项，不应把当前版本误称为“生产验收完成”：
 
@@ -136,5 +142,6 @@ Web 端已交付 **M0 工程底座 + M1 核心闭环 + M2 主要体验**；Andro
 - 409 冲突专用弹窗（当前会明确提示且绝不覆盖，但交互仍是 Toast）、完整的版本草稿冲突恢复体验。
 - 由 OpenAPI 自动生成并校验 TypeScript 类型；当前 DTO 为手工对齐并已有 E2E 覆盖。
 - 100% P0 边界用例与弱网、iOS Safari/Android Chrome 多真机验收。
+- Android 的平台增强项仍按原设计留在后续阶段：App Links、通知与推送、桌面快捷方式、生物识别应用锁、离线写入队列和商店上架材料。
 
 生产部署目录、更新方式、备份恢复步骤见 [deploy/README.md](deploy/README.md)。

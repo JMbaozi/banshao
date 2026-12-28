@@ -5,6 +5,11 @@ plugins {
     alias(libs.plugins.jetbrains.compose)
 }
 
+val releaseStoreFile = System.getenv("BANSHAO_RELEASE_STORE_FILE")?.takeIf { it.isNotBlank() }
+val releaseStorePassword = System.getenv("BANSHAO_RELEASE_STORE_PASSWORD")?.takeIf { it.isNotBlank() }
+val releaseKeyAlias = System.getenv("BANSHAO_RELEASE_KEY_ALIAS")?.takeIf { it.isNotBlank() }
+val releaseKeyPassword = System.getenv("BANSHAO_RELEASE_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "top.yucol.banshao"
     compileSdk {
@@ -18,8 +23,8 @@ android {
         applicationId = "top.yucol.banshao"
         minSdk = 34
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode = 2
+        versionName = "0.1.0"
         buildConfigField("String", "API_BASE_URL", "\"https://spoon.yucol.top/api/v1/\"")
     }
 
@@ -33,10 +38,27 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        if (
+            releaseStoreFile != null &&
+            releaseStorePassword != null &&
+            releaseKeyAlias != null &&
+            releaseKeyPassword != null
+        ) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

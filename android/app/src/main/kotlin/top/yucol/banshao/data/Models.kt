@@ -39,13 +39,39 @@ data class UserDto(
 )
 
 @Serializable
+data class UserBriefDto(
+    val id: String = "",
+    val nickname: String = "已离开的成员"
+)
+
+@Serializable
 data class SpaceSummaryDto(
     val id: String,
     val name: String,
     val role: String,
-    @SerialName("joined_at") val joinedAt: String,
-    @SerialName("member_count") val memberCount: Int,
-    @SerialName("updated_at") val updatedAt: String
+    @SerialName("joined_at") val joinedAt: String = "",
+    @SerialName("member_count") val memberCount: Int = 0,
+    @SerialName("updated_at") val updatedAt: String = ""
+)
+
+@Serializable
+data class SpaceMemberDto(
+    @SerialName("user_id") val userId: String,
+    val nickname: String,
+    val email: String,
+    val role: String,
+    @SerialName("joined_at") val joinedAt: String = ""
+)
+
+@Serializable
+data class SpaceDetailDto(
+    val id: String,
+    val name: String,
+    @SerialName("owner_id") val ownerId: String = "",
+    val members: List<SpaceMemberDto> = emptyList(),
+    @SerialName("member_count") val memberCount: Int = 0,
+    @SerialName("created_at") val createdAt: String = "",
+    @SerialName("updated_at") val updatedAt: String = ""
 )
 
 @Serializable
@@ -55,16 +81,32 @@ data class MeResponse(
 )
 
 @Serializable
-data class SpaceDetailDto(
-    val id: String,
-    val name: String
-)
-
-@Serializable
 data class SpaceNameRequest(val name: String)
 
 @Serializable
 data class InviteAcceptRequest(val token: String)
+
+@Serializable
+data class InviteResultDto(
+    val token: String,
+    @SerialName("invite_url") val inviteUrl: String,
+    @SerialName("expires_at") val expiresAt: String
+)
+
+@Serializable
+data class SpaceDeleteRequest(@SerialName("confirm_name") val confirmName: String)
+
+@Serializable
+data class ProfileUpdateRequest(val nickname: String)
+
+@Serializable
+data class ProfileResponseDto(val user: UserDto)
+
+@Serializable
+data class ChangePasswordRequest(
+    @SerialName("current_password") val currentPassword: String,
+    @SerialName("new_password") val newPassword: String
+)
 
 @Serializable
 data class TokenResponse(
@@ -86,13 +128,77 @@ data class ProblemDto(
 
 @Serializable
 data class TastingDto(
-    val id: String,
-    @SerialName("user_id") val userId: String,
-    val nickname: String,
+    val id: String = "",
+    @SerialName("version_id") val versionId: String = "",
+    @SerialName("user_id") val userId: String = "",
+    val nickname: String = "",
     val score: Int,
     @SerialName("would_repeat") val wouldRepeat: Boolean? = null,
     val note: String? = null,
-    @SerialName("is_me") val isMe: Boolean = false
+    @SerialName("is_me") val isMe: Boolean = false,
+    @SerialName("updated_at") val updatedAt: String = ""
+)
+
+@Serializable
+data class IngredientDto(
+    val name: String,
+    val amount: String? = null,
+    val unit: String? = null,
+    val note: String? = null
+)
+
+@Serializable
+data class StepDto(
+    val text: String,
+    @SerialName("duration_min") val durationMin: Int? = null,
+    val tip: String? = null
+)
+
+@Serializable
+data class EquipmentParamDto(
+    val equipment: String,
+    val setting: String
+)
+
+@Serializable
+data class MediaAssetDto(
+    val id: String,
+    val url: String = "",
+    @SerialName("thumb_url") val thumbUrl: String = "",
+    val width: Int = 0,
+    val height: Int = 0,
+    @SerialName("mime_type") val mimeType: String = "",
+    @SerialName("byte_size") val byteSize: Long = 0,
+    @SerialName("created_at") val createdAt: String = ""
+)
+
+@Serializable
+data class VersionDto(
+    val id: String,
+    @SerialName("dish_id") val dishId: String = "",
+    @SerialName("version_no") val versionNo: Int,
+    @SerialName("version_title") val versionTitle: String? = null,
+    @SerialName("source_type") val sourceType: String = "original",
+    @SerialName("source_name") val sourceName: String? = null,
+    @SerialName("source_url") val sourceUrl: String? = null,
+    @SerialName("change_summary") val changeSummary: String,
+    val outcome: String,
+    @SerialName("result_note") val resultNote: String? = null,
+    @SerialName("next_change") val nextChange: String? = null,
+    val ingredients: List<IngredientDto> = emptyList(),
+    val steps: List<StepDto> = emptyList(),
+    val equipment: List<String> = emptyList(),
+    @SerialName("equipment_params") val equipmentParams: List<EquipmentParamDto> = emptyList(),
+    @SerialName("time_minutes") val timeMinutes: Int? = null,
+    val servings: Int? = null,
+    @SerialName("cover_url") val coverUrl: String? = null,
+    @SerialName("created_by") val createdBy: UserBriefDto = UserBriefDto(),
+    @SerialName("based_on_version_id") val basedOnVersionId: String? = null,
+    val tastings: List<TastingDto> = emptyList(),
+    @SerialName("created_at") val createdAt: String = "",
+    @SerialName("updated_at") val updatedAt: String = "",
+    val revision: Int = 1,
+    val media: List<MediaAssetDto> = emptyList()
 )
 
 @Serializable
@@ -107,7 +213,7 @@ data class CurrentVersionDto(
 )
 
 @Serializable
-data class DishCardDto(
+data class DishDto(
     val id: String,
     val name: String,
     val status: String,
@@ -116,26 +222,36 @@ data class DishCardDto(
     @SerialName("current_version") val currentVersion: CurrentVersionDto? = null,
     @SerialName("last_cooked_at") val lastCookedAt: String? = null,
     @SerialName("cook_count") val cookCount: Int = 0,
-    @SerialName("updated_at") val updatedAt: String,
-    val revision: Int
+    @SerialName("created_at") val createdAt: String = "",
+    @SerialName("updated_at") val updatedAt: String = "",
+    val revision: Int = 1,
+    @SerialName("archived_at") val archivedAt: String? = null,
+    val versions: List<VersionDto> = emptyList(),
+    @SerialName("selected_version") val selectedVersion: VersionDto? = null,
+    @SerialName("cook_logs") val cookLogs: List<CookLogDto> = emptyList()
 )
 
 @Serializable
 data class CookLogDto(
     val id: String,
+    @SerialName("dish_id") val dishId: String = "",
     @SerialName("dish_name") val dishName: String,
+    @SerialName("version_id") val versionId: String = "",
     @SerialName("version_no") val versionNo: Int,
+    @SerialName("cooked_by") val cookedBy: UserBriefDto = UserBriefDto(),
     @SerialName("cooked_at") val cookedAt: String,
-    val note: String? = null
+    val note: String? = null,
+    @SerialName("created_at") val createdAt: String = ""
 )
 
 @Serializable
 data class OverviewDto(
     val space: SpaceOverviewDto,
     val counts: CountsDto,
-    @SerialName("recent_experiments") val recentExperiments: List<DishCardDto> = emptyList(),
-    @SerialName("want_to_remake") val wantToRemake: List<DishCardDto> = emptyList(),
-    @SerialName("recent_cook_logs") val recentCookLogs: List<CookLogDto> = emptyList()
+    @SerialName("recent_experiments") val recentExperiments: List<DishDto> = emptyList(),
+    @SerialName("want_to_remake") val wantToRemake: List<DishDto> = emptyList(),
+    @SerialName("recent_cook_logs") val recentCookLogs: List<CookLogDto> = emptyList(),
+    @SerialName("recent_updates") val recentUpdates: List<DishDto> = emptyList()
 )
 
 @Serializable
@@ -162,50 +278,103 @@ data class PageDto<T>(
 )
 
 @Serializable
-data class QuickDishRequest(
-    val name: String,
-    val status: String = "experiment",
-    val tags: List<String> = emptyList(),
-    @SerialName("cover_media_id") val coverMediaId: String? = null,
-    @SerialName("first_version") val firstVersion: QuickVersionRequest
+data class FailedVersionItemDto(
+    val id: String,
+    @SerialName("dish_id") val dishId: String,
+    @SerialName("dish_name") val dishName: String,
+    @SerialName("version_no") val versionNo: Int,
+    val outcome: String = "failed",
+    @SerialName("change_summary") val changeSummary: String,
+    @SerialName("result_note") val resultNote: String? = null,
+    @SerialName("cover_url") val coverUrl: String? = null,
+    val tastings: List<TastingDto> = emptyList(),
+    @SerialName("created_at") val createdAt: String = "",
+    @SerialName("created_by") val createdBy: UserBriefDto = UserBriefDto()
+)
+
+@Serializable
+data class TastingInputDto(
+    val score: Int,
+    @SerialName("would_repeat") val wouldRepeat: Boolean? = null,
+    val note: String? = null
+)
+
+@Serializable
+data class VersionPayload(
+    @SerialName("version_title") val versionTitle: String? = null,
+    @SerialName("source_type") val sourceType: String = "original",
+    @SerialName("source_name") val sourceName: String? = null,
+    @SerialName("source_url") val sourceUrl: String? = null,
+    @SerialName("change_summary") val changeSummary: String,
+    val outcome: String = "untested",
+    @SerialName("result_note") val resultNote: String? = null,
+    @SerialName("next_change") val nextChange: String? = null,
+    val ingredients: List<IngredientDto> = emptyList(),
+    val steps: List<StepDto> = emptyList(),
+    val equipment: List<String> = emptyList(),
+    @SerialName("equipment_params") val equipmentParams: List<EquipmentParamDto> = emptyList(),
+    @SerialName("time_minutes") val timeMinutes: Int? = null,
+    val servings: Int? = null,
+    @SerialName("media_ids") val mediaIds: List<String> = emptyList(),
+    val tasting: TastingInputDto? = null
 )
 
 @Serializable
 data class QuickVersionRequest(
     @SerialName("version_title") val versionTitle: String? = null,
     @SerialName("source_type") val sourceType: String = "original",
+    @SerialName("source_name") val sourceName: String? = null,
+    @SerialName("source_url") val sourceUrl: String? = null,
     @SerialName("change_summary") val changeSummary: String,
     val outcome: String,
+    @SerialName("result_note") val resultNote: String? = null,
+    @SerialName("next_change") val nextChange: String? = null,
     val ingredients: List<IngredientDto> = emptyList(),
     val steps: List<StepDto> = emptyList(),
     val equipment: List<String> = emptyList(),
-    @SerialName("media_ids") val mediaIds: List<String> = emptyList()
+    @SerialName("equipment_params") val equipmentParams: List<EquipmentParamDto> = emptyList(),
+    @SerialName("time_minutes") val timeMinutes: Int? = null,
+    val servings: Int? = null,
+    @SerialName("media_ids") val mediaIds: List<String> = emptyList(),
+    val tasting: TastingInputDto? = null
 )
 
 @Serializable
-data class IngredientDto(
+data class DishCreateRequest(
     val name: String,
-    val amount: String? = null,
-    val unit: String? = null,
-    val note: String? = null
+    val status: String,
+    val tags: List<String> = emptyList(),
+    @SerialName("cover_media_id") val coverMediaId: String? = null,
+    @SerialName("first_version") val firstVersion: QuickVersionRequest? = null
 )
 
 @Serializable
-data class StepDto(
-    val text: String,
-    @SerialName("duration_min") val durationMin: Int? = null,
-    val tip: String? = null
+data class DishStatusUpdateRequest(
+    val status: String,
+    val revision: Int
 )
 
 @Serializable
-data class CreatedDishDto(
-    val id: String,
-    val name: String
+data class CurrentVersionRequest(
+    @SerialName("version_id") val versionId: String,
+    val revision: Int
 )
+
+@Serializable
+data class CookLogCreateRequest(val note: String? = null)
 
 @Serializable
 data class TonightResponseDto(
-    val items: List<TonightItemDto> = emptyList()
+    val items: List<TonightItemDto> = emptyList(),
+    @SerialName("applied_filters") val appliedFilters: AppliedFiltersDto = AppliedFiltersDto()
+)
+
+@Serializable
+data class AppliedFiltersDto(
+    val equipment: String? = null,
+    @SerialName("max_minutes") val maxMinutes: Int? = null,
+    @SerialName("include_experiment") val includeExperiment: Boolean = true,
+    @SerialName("exclude_count") val excludeCount: Int = 0
 )
 
 @Serializable
@@ -223,5 +392,30 @@ data class TonightDishDto(
     val id: String,
     val name: String,
     val status: String,
-    @SerialName("cover_url") val coverUrl: String? = null
+    @SerialName("cover_url") val coverUrl: String? = null,
+    @SerialName("current_version_id") val currentVersionId: String = ""
 )
+
+val EquipmentOptions = listOf(
+    "stove" to "灶台",
+    "microwave" to "微波炉",
+    "oven" to "烤箱",
+    "air_fryer" to "空气炸锅",
+    "no_cook" to "免开火",
+    "other" to "其他"
+)
+
+fun equipmentLabel(value: String): String =
+    EquipmentOptions.firstOrNull { it.first == value }?.second ?: value
+
+fun statusLabel(value: String): String = when (value) {
+    "signature" -> "招牌"
+    "experiment" -> "实验中"
+    "remake" -> "待复刻"
+    "archived" -> "已归档"
+    "success" -> "成功"
+    "partial" -> "还行"
+    "failed" -> "翻车"
+    "untested" -> "还没试"
+    else -> value
+}

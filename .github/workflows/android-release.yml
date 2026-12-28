@@ -1,19 +1,23 @@
-name: Android Preview Release
+name: Android Release
 
 on:
   push:
     tags:
-      - "v*"
+      - "android-v*"
 
 permissions:
   contents: write
 
 jobs:
-  build-preview:
+  build-release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: release
+        run: echo "version=${GITHUB_REF_NAME#android-}" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -29,32 +33,53 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build installable preview APK
+      - name: Decode release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.BANSHAO_ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/banshao-release.jks"
+
+      - name: Build signed release APK
         working-directory: android
+        env:
+          BANSHAO_RELEASE_STORE_FILE: ${{ runner.temp }}/banshao-release.jks
+          BANSHAO_RELEASE_STORE_PASSWORD: ${{ secrets.BANSHAO_ANDROID_STORE_PASSWORD }}
+          BANSHAO_RELEASE_KEY_ALIAS: ${{ secrets.BANSHAO_ANDROID_KEY_ALIAS }}
+          BANSHAO_RELEASE_KEY_PASSWORD: ${{ secrets.BANSHAO_ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest :app:assemblePreview --console=plain
+          ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease --console=plain
 
-      - name: Prepare release asset
+      - name: Verify and prepare release asset
         run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK"
           mkdir -p release-assets
-          cp android/app/build/outputs/apk/preview/app-preview.apk \
-            "release-assets/banshao-android-${GITHUB_REF_NAME}-preview.apk"
+          ASSET="release-assets/banshao-android-${GITHUB_REF_NAME#android-}.apk"
+          cp "$APK" "$ASSET"
           sha256sum release-assets/*.apk > release-assets/SHA256SUMS.txt
           cat release-assets/SHA256SUMS.txt
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          name: "半勺 ${{ github.ref_name }} · Android 预览版"
+          name: "半勺 Android ${{ steps.release.outputs.version }}"
           body: |
-            半勺原生 Android 客户端首个可安装预览版。
+            半勺原生 Android 客户端功能完整版，使用正式发布证书签名。
 
             - 最低系统：Android 14（API 34）
             - 后端：https://spoon.yucol.top/api/v1
-            - 特性：账号与空间、首页、菜单、快速记一笔、今晚推荐、Liquid Glass
-            - 本 APK 使用 Android 调试证书签名，仅用于开发预览；正式签名将在后续稳定版启用。
-          prerelease: true
+            - 账号与空间：注册登录、多空间、邀请、改名、离开/删除、昵称与密码
+            - 菜单：搜索、状态/设备/耗时筛选、排序、分页、翻车博物馆
+            - 菜品与版本：完整详情、时间线、当前版本、v2+、编辑、归档恢复、双人独立试吃
+            - 记一笔：待复刻、食材、步骤、设备参数、照片、本地草稿、评分
+            - 今晚决策：设备/耗时筛选、是否包含实验菜、换一批、就它了
+            - 烹饪记录：我做好了、最近开火与首页统计
+
+            从 `v0.0.1` 调试签名预览版升级时，需要先卸载旧预览包，再安装此正式签名包。
+          prerelease: false
+          make_latest: true
           generate_release_notes: true
           files: |
             release-assets/*.apk

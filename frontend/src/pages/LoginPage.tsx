@@ -114,7 +114,7 @@ export function LoginPage() {
       </p>
       <div className="mt-7 border-t border-line pt-5">
         <a
-          href="/downloads/banshao-android-v0.0.1-preview.apk"
+          href="https://github.com/JMbaozi/banshao/releases/download/android-v0.1.0/banshao-android-v0.1.0.apk"
           download
           className="group flex items-center gap-3 rounded-[var(--radius-md)] border border-line bg-surface/80 px-4 py-3 transition hover:border-primary/40 hover:bg-surface hover:shadow-[var(--shadow-card)]"
         >
@@ -123,19 +123,19 @@ export function LoginPage() {
           </span>
           <span className="min-w-0 flex-1">
             <strong className="flex items-center gap-1.5 text-sm text-ink">
-              下载 Android 预览版
+              下载 Android 正式版
               <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary">
-                v0.0.1
+                v0.1.0
               </span>
             </strong>
             <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted">
-              Android 14 及以上 · 约 2.5MB · 开发预览签名
+              Android 14 及以上 · 功能完整版 · 正式签名
             </span>
           </span>
           <Download className="size-4 shrink-0 text-primary transition group-hover:translate-y-0.5" />
         </a>
         <p className="mt-2 text-center text-[11px] leading-relaxed text-ink-muted">
-          当前为原生客户端首个开发预览版，登录后连接同一个半勺厨房。
+          原生客户端已覆盖菜单、版本、图片、双人试吃、空间与烹饪记录；登录后连接同一个半勺厨房。
         </p>
       </div>
     </div>

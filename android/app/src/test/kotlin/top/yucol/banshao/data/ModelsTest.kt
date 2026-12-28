@@ -30,8 +30,9 @@ class ModelsTest {
 
     @Test
     fun encodesQuickDishUsingSnakeCaseApiContract() {
-        val payload = QuickDishRequest(
+        val payload = DishCreateRequest(
             name = "微波炉蛋糕",
+            status = "experiment",
             firstVersion = QuickVersionRequest(
                 changeSummary = "糖减到 30g",
                 outcome = "partial"
@@ -61,5 +62,40 @@ class ModelsTest {
         assertEquals("我们的厨房", overview.space.name)
         assertEquals(5, overview.counts.versions)
         assertNull(overview.recentExperiments.firstOrNull())
+    }
+
+    @Test
+    fun decodesDishDetailWithVersionMediaAndIndependentTastings() {
+        val dish = BanshaoJson.decodeFromString<DishDto>(
+            """
+            {
+              "id":"d1",
+              "name":"微波炉蛋糕",
+              "status":"experiment",
+              "tags":["甜品"],
+              "cover_url":"/api/v1/media/m1?variant=thumb",
+              "current_version":{"id":"v2","version_no":2,"outcome":"partial","change_summary":"少糖","time_minutes":8,"equipment":["microwave"],"tastings":[]},
+              "cook_count":1,
+              "updated_at":"2026-12-28T10:00:00Z",
+              "revision":4,
+              "versions":[{"id":"v2","dish_id":"d1","version_no":2,"change_summary":"少糖","outcome":"partial","revision":2}],
+              "selected_version":{
+                "id":"v2","dish_id":"d1","version_no":2,"change_summary":"少糖","outcome":"partial",
+                "ingredients":[{"name":"可可粉","amount":"20","unit":"g"}],
+                "steps":[{"text":"搅匀","duration_min":2}],
+                "equipment_params":[{"equipment":"microwave","setting":"700W 3 分钟"}],
+                "media":[{"id":"m1","url":"/api/v1/media/m1?variant=full","thumb_url":"/api/v1/media/m1?variant=thumb","width":1000,"height":800,"mime_type":"image/webp","byte_size":1234}],
+                "tastings":[{"id":"t1","version_id":"v2","user_id":"u1","nickname":"小半","score":4,"would_repeat":true,"is_me":true}],
+                "revision":2
+              },
+              "cook_logs":[]
+            }
+            """.trimIndent()
+        )
+        assertEquals(2, dish.selectedVersion?.versionNo)
+        assertEquals("可可粉", dish.selectedVersion?.ingredients?.first()?.name)
+        assertEquals(4, dish.selectedVersion?.tastings?.first()?.score)
+        assertEquals(true, dish.selectedVersion?.tastings?.first()?.wouldRepeat)
+        assertEquals("m1", dish.selectedVersion?.media?.first()?.id)
     }
 }
