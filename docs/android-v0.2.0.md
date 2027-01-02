@@ -41,13 +41,21 @@ GitHub Actions 工作流 [Android Release](https://github.com/JMbaozi/banshao/ac
 
 ## 更新渠道状态
 
-`0.2.0` 客户端优先读取 `https://spoon.yucol.top/downloads/android/stable.json`。发布时该路径尚未部署独立静态文件，OpenResty 会回退到 Web 单页应用；客户端识别到清单无效后会自动读取：
+`0.2.0` 客户端优先读取 `https://spoon.yucol.top/downloads/android/stable.json`。自有域名的 APK 与更新清单已经部署，公网核验结果如下：
+
+- `stable.json` 返回 `200`、`application/json` 和 `Cache-Control: no-store`；
+- 清单中的 APK 地址指向自有域名，版本 `0.2.0`、`versionCode 3`、大小 `2,828,211` 字节、SHA-256 与 GitHub Release 完全一致；
+- APK 返回 `200`、`application/vnd.android.package-archive` 和一年不可变缓存头；
+- 从自有域名重新下载的 APK 已独立核对 SHA-256；
+- Web 登录页已切换到新版，Android 下载入口与 `v0.2.0` 标记均已生效。
+
+GitHub Release 的 `stable.json` 仍保留为回退清单。自有域名清单暂时不可用或内容无效时，客户端会自动读取：
 
 ```text
 https://github.com/JMbaozi/banshao/releases/latest/download/stable.json
 ```
 
-因此 `0.2.0` 当前可以通过 GitHub Release 完成应用内更新。配置生产服务器凭据后，应下载 Actions Artifact 并按照 [Android 应用内更新](android-in-app-update.md) 先上传不可变 APK、再原子替换清单，将更新流量切回自有域名。Web 登录页源码中的下载入口也已指向 `v0.2.0`，会随下一次常规前端部署生效。
+后续版本继续按照 [Android 应用内更新](android-in-app-update.md) 先上传不可变 APK、再原子替换清单；GitHub Release 回退清单作为自有域名异常时的备用通道保留。
 
 ## 升级说明
 
