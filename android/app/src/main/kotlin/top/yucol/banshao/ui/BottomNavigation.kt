@@ -1,48 +1,26 @@
 package top.yucol.banshao.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyant.backdrop.Backdrop
-import top.yucol.banshao.designsystem.BanshaoColors
-import top.yucol.banshao.designsystem.GlassFinish
-import top.yucol.banshao.designsystem.GlassMode
-import top.yucol.banshao.designsystem.GlassSurface
+import top.yucol.banshao.ui.liquid.LiquidBottomTab
+import top.yucol.banshao.ui.liquid.LiquidBottomTabs
 
 private enum class NavGlyph {
     Home,
@@ -71,116 +49,29 @@ internal fun BanshaoBottomBar(
     onNavigate: (AppTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    GlassSurface(
+    val selectedIndex = destinations.indexOfFirst { it.tab == selectedTab }.coerceAtLeast(0)
+    LiquidBottomTabs(
+        selectedTabIndex = { selectedIndex },
+        onTabSelected = { index -> onNavigate(destinations[index].tab) },
         backdrop = backdrop,
-        mode = GlassMode.Full,
-        finish = GlassFinish.Liquid,
-        cornerRadius = 34.dp,
-        tint = Color(0xFFFFFDF8),
+        tabsCount = destinations.size,
         modifier = modifier
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp)
             .fillMaxWidth()
-            .height(76.dp)
+            .navigationBarsPadding()
+            .padding(horizontal = 36.dp, vertical = 8.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 4.dp)
-                .selectableGroup(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            destinations.forEach { item ->
-                val selected = selectedTab == item.tab
-                val isCreate = item.tab == AppTab.Create
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .selectable(
-                            selected = selected,
-                            role = Role.Tab,
-                            onClick = { onNavigate(item.tab) }
-                        )
-                        .padding(vertical = 5.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .height(42.dp)
-                            .fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        when {
-                            isCreate -> Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .shadow(
-                                        elevation = 8.dp,
-                                        shape = CircleShape,
-                                        ambientColor = Color(0x33B44325),
-                                        spotColor = Color(0x33B44325)
-                                    )
-                                    .background(
-                                        Brush.verticalGradient(
-                                            listOf(Color(0xFFC95939), Color(0xFF9D351D))
-                                        ),
-                                        CircleShape
-                                    )
-                                    .border(1.dp, Color.White.copy(alpha = 0.34f), CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                NavGlyph(
-                                    glyph = NavGlyph.Create,
-                                    color = Color.White,
-                                    selected = true,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-
-                            selected -> Box(
-                                modifier = Modifier
-                                    .width(50.dp)
-                                    .height(32.dp)
-                                    .background(
-                                        Brush.verticalGradient(
-                                            listOf(
-                                                Color.White.copy(alpha = 0.72f),
-                                                Color(0xFFFCE7DD).copy(alpha = 0.78f)
-                                            )
-                                        ),
-                                        RoundedCornerShape(50)
-                                    )
-                                    .border(1.dp, Color.White.copy(alpha = 0.7f), RoundedCornerShape(50)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                NavGlyph(
-                                    glyph = item.glyph,
-                                    color = Color(0xFF9D351D),
-                                    selected = true,
-                                    modifier = Modifier.size(22.dp)
-                                )
-                            }
-
-                            else -> NavGlyph(
-                                glyph = item.glyph,
-                                color = Color(0xFF7D6F60),
-                                selected = false,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(1.dp))
-                    Text(
-                        text = item.label,
-                        color = if (selected) Color(0xFF9D351D) else Color(0xFF7D6F60),
-                        fontSize = 11.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                        maxLines = 1
-                    )
-                }
+        destinations.forEach { item ->
+            LiquidBottomTab(onClick = { onNavigate(item.tab) }) {
+                NavGlyph(
+                    glyph = item.glyph,
+                    color = Color.Black,
+                    modifier = Modifier.size(28.dp)
+                )
+                Text(
+                    text = item.label,
+                    color = Color.Black,
+                    fontSize = 12.sp
+                )
             }
         }
     }
@@ -190,23 +81,23 @@ internal fun BanshaoBottomBar(
 private fun NavGlyph(
     glyph: NavGlyph,
     color: Color,
-    selected: Boolean,
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier) {
         val unit = size.minDimension / 24f
         fun point(x: Float, y: Float) = Offset(x * unit, y * unit)
+        val strokeWidth = 1.8f * unit
         fun line(x1: Float, y1: Float, x2: Float, y2: Float) {
             drawLine(
                 color = color,
                 start = point(x1, y1),
                 end = point(x2, y2),
-                strokeWidth = (if (selected) 2.05f else 1.8f) * unit,
+                strokeWidth = strokeWidth,
                 cap = StrokeCap.Round
             )
         }
         val stroke = Stroke(
-            width = (if (selected) 2.05f else 1.8f) * unit,
+            width = strokeWidth,
             cap = StrokeCap.Round,
             join = StrokeJoin.Round
         )

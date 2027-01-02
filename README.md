@@ -76,7 +76,7 @@ Android 工具链独立安装在用户目录，不提交到仓库。重新配置
 .\scripts\setup-android.ps1
 ```
 
-当前固定 JDK 17、Kotlin 2.5.0、AGP 9.5.3、Compose 1.13.0、Backdrop 2.0.2（仅底部液态玻璃栏）、`minSdk 33 / compileSdk 37 / targetSdk 37`。JDK 使用华为云镜像，Android 命令行工具和 Gradle 使用腾讯云镜像，Maven 依赖优先使用阿里云镜像。
+当前固定 JDK 17、Kotlin 2.5.0、AGP 9.5.3、Compose 1.13.0、Backdrop 2.0.2 + kyant-shapes 1.2.0（仅底部液态玻璃栏）、`minSdk 33 / compileSdk 37 / targetSdk 37`。JDK 使用华为云镜像，Android 命令行工具和 Gradle 使用腾讯云镜像，Maven 依赖优先使用阿里云镜像。
 
 ```powershell
 cd android

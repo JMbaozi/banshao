@@ -10,7 +10,7 @@
 >
 > 关联基线：[产品与系统设计文档 v0.2](banshao-design.md)
 >
-> **v0.2.2 更新说明**：Android 主界面已切换到 [Pop 撞色界面](banshao-pop-ui.md)，底部功能栏恢复此前确认的 Backdrop 纯液态玻璃方案。下方关于 Liquid Glass、Backdrop 与 GlassSurface 的内容作为设计与还原依据保留。
+> **v0.2.2 更新说明**：Android 主界面已切换到 [Pop 撞色界面](banshao-pop-ui.md)，底部功能栏按 `Kyant0/AndroidLiquidGlass` 官方 `LiquidBottomTabs` 示例重做。下方关于 Liquid Glass、Backdrop 与 GlassSurface 的内容作为设计与还原依据保留。
 
 ## 0. 文档结论
 
