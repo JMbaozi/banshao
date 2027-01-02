@@ -1,6 +1,6 @@
 # 半勺 Android 原生客户端与后端适配设计
 
-> 版本：v0.2（Android 14 与 Liquid Glass 基线修订稿）
+> 版本：v0.2.1（Android 13 与 Liquid Glass 基线修订稿）
 >
 > 更新日期：2026-12-20
 >
@@ -27,11 +27,11 @@ Android App 不应复制一套后端，也不应长期通过 WebView/Cookie 模�
 
 | 决策 | 结论 |
 | --- | --- |
-| 首发系统范围 | Android 14 / API 34 及以上；`minSdk 34` |
+| 首发系统范围 | Android 13 / API 33 及以上；`minSdk 33` |
 | 编译与目标 SDK | `compileSdk 37`、`targetSdk 37`，不把 `targetSdk` 降成 34 |
 | 构建工具链 | Kotlin 2.5.0、AGP 9.5.3、Compose Multiplatform 1.13.0 兼容基线，Gradle Wrapper 固定 |
 | Liquid Glass | `io.github.kyant0:backdrop:2.0.2`，通过自有 `GlassSurface` 组件隔离 |
-| 完整特效范围 | 所有 Android 14+ 设备都具备 AGSL Runtime Shader 能力，但须按性能、省电和无障碍偏好降级 |
+| 完整特效范围 | 所有 Android 13+ 设备都具备 AGSL Runtime Shader 能力，但须按性能、省电和无障碍偏好降级 |
 | 代码仓库 | `android/` 置于当前 Banshao Monorepo，不新开仓库，不使用 Git Submodule |
 | 认证 | Web 保持 Cookie；Android 使用独立的短期 Access Token + 轮换 Refresh Token |
 | 离线 | MVP 仅离线草稿和只读缓存；不在没有幂等键时自动重放写请求 |
@@ -274,7 +274,7 @@ android/
 | 构建插件 | Android Gradle Plugin **9.5.3** | 与参考工程的构建 DSL 对齐 |
 | Compose 兼容基线 | Compose Multiplatform **1.13.0** | Backdrop 为 KMP 制品；App 仍只发布 Android，不建设 iOS 共享模块 |
 | 构建方式 | Gradle Kotlin DSL + Version Catalog | `libs.versions.toml` 集中版本，Gradle Wrapper 校验发行包 |
-| SDK | `minSdk 34`、`compileSdk 37`、`targetSdk 37` | 仅 Android 14+；所有目标设备均支持完整 Runtime Shader |
+| SDK | `minSdk 33`、`compileSdk 37`、`targetSdk 37` | 仅 Android 13+；所有目标设备均支持完整 Runtime Shader |
 | 构建工具 | Build Tools 37.x | 与 `compileSdk 37` 对齐，使用 AGP 默认或明确锁定版本 |
 | JDK | AGP 9.5.3 支持的 JDK 17 或更高 LTS | 本地、IDE 与 CI 统一 |
 | DI | Hilt | 与 ViewModel/WorkManager 集成成熟 |
@@ -291,7 +291,7 @@ android/
 
 不建议引入完整 MVI 框架、重量级代码生成或跨平台框架。界面采用轻量 UDF：每个页面一个 `UiState`、一个 `ViewModel`、事件为 sealed interface。简单页面不强行拆成大量 UseCase。
 
-Backdrop 2.0.2 以 Compose Multiplatform 工程发布，Android App 消费其 Android 变体，并不因此把整个应用改成 KMP。由于它同时涉及 Kotlin 编译器插件、Compose 运行时和 Android 资源，实施第一步必须做一次最小依赖验证：在同一个工程中同时解析 Material 3、Navigation、Hilt、Coil 与 Backdrop，运行 Release 构建和 Android 14 真机渲染。验证通过后锁定整套版本；禁止把 AndroidX Compose BOM 与 JetBrains Compose 的不同版本随意混搭。若产品只使用 Android，不新增 `commonMain` 业务代码或 iOS target。
+Backdrop 2.0.2 以 Compose Multiplatform 工程发布，Android App 消费其 Android 变体，并不因此把整个应用改成 KMP。由于它同时涉及 Kotlin 编译器插件、Compose 运行时和 Android 资源，实施第一步必须做一次最小依赖验证：在同一个工程中同时解析 Material 3、Navigation、Hilt、Coil 与 Backdrop，运行 Release 构建和 Android 13 真机渲染。验证通过后锁定整套版本；禁止把 AndroidX Compose BOM 与 JetBrains Compose 的不同版本随意混搭。若产品只使用 Android，不新增 `commonMain` 业务代码或 iOS target。
 
 ### 5.2 依赖策略
 
@@ -609,7 +609,7 @@ Figma/Compose Token 延续 Web：
 
 #### 9.5.1 技术边界
 
-参考项目当前使用 Backdrop 2.0.2，通过 AGSL `RuntimeShader` 实现折射、模糊、高光和边缘变形。Android 的 `RenderEffect` 从 API 31 可用，`RuntimeShader` 从 API 33 可用；本项目 `minSdk 34`，所以所有受支持设备在系统能力上都可运行完整效果。Android 14 不是兼容性降级线，性能与可访问性才是运行时降级依据。
+参考项目当前使用 Backdrop 2.0.2，通过 AGSL `RuntimeShader` 实现折射、模糊、高光和边缘变形。Android 的 `RenderEffect` 从 API 31 可用，`RuntimeShader` 从 API 33 可用；本项目 `minSdk 33`，所以所有受支持设备在系统能力上都可运行完整效果。Android 13 不是兼容性降级线，性能与可访问性才是运行时降级依据。
 
 视觉效果统一由设计系统枚举控制，而不是在页面中散落 `if (SDK_INT)`：
 
@@ -682,7 +682,7 @@ fun GlassSurface(
 - 系统大字体、粗体文字、颜色校正和 TalkBack 下布局不能溢出；玻璃装饰对语义树透明，不重复播报。
 - 系统“移除动画”时保留静态玻璃外观，取消光泽扫动、弹性位移等非必要动画。
 - 应用设置提供「液态玻璃：完整 / 减少 / 关闭」，并允许跟随省电模式自动切换；该设置仅本机保存。
-- 截图测试同时生成 Full、Reduced、Solid 三套黄金图；普通页面可用 Paparazzi/Roborazzi，但 AGSL 玻璃黄金图必须在 API 34+ Emulator 或真机的 instrumentation 测试中生成，不能假设 JVM 截图能忠实渲染 `RuntimeShader`。真机至少覆盖一台国产 OEM 与一台接近 AOSP 的设备，检查偏色、裁切和 GPU 帧耗时。
+- 截图测试同时生成 Full、Reduced、Solid 三套黄金图；普通页面可用 Paparazzi/Roborazzi，但 AGSL 玻璃黄金图必须在 API 33+ Emulator 或真机的 instrumentation 测试中生成，不能假设 JVM 截图能忠实渲染 `RuntimeShader`。真机至少覆盖一台国产 OEM 与一台接近 AOSP 的设备，检查偏色、裁切和 GPU 帧耗时。
 
 ---
 
@@ -803,7 +803,7 @@ fun GlassSurface(
 
 ### 12.5 设备与性能测试
 
-- Emulator API 34（最低线）与 API 37（编译/目标线）；至少一台国内厂商 Android 14+ 真机和一台接近 AOSP 的真机。
+- Emulator API 33（最低线）与 API 37（编译/目标线）；至少一台国内厂商 Android 13+ 真机和一台接近 AOSP 的真机。
 - 冷启动、首页首屏、列表滚动、图片加载、内存峰值。
 - Macrobenchmark + Baseline Profile；Debug 禁用了性能分析干扰。
 - Liquid Glass 分别测试 Full/Reduced/Solid：首屏、底栏切换、打开 Sheet/Dialog、连续滚动、前后台切换、省电模式与系统移除动画。
@@ -936,7 +936,7 @@ backend/app/
 **交付**
 
 - 最小 Android 工程验证 Kotlin 2.5.0、AGP 9.5.3、Compose Multiplatform 1.13.0、Backdrop 2.0.2、Material 3、Navigation、Hilt 与 Coil 的依赖解析。
-- 固定 `minSdk 34 / compileSdk 37 / targetSdk 37`，在 Android 14 真机运行底栏、悬浮按钮、Sheet 三层示例。
+- 固定 `minSdk 33 / compileSdk 37 / targetSdk 37`，在 Android 13 真机运行底栏、悬浮按钮、Sheet 三层示例。
 - 验证 Full/Reduced/Solid 切换、进程后台恢复、省电模式、系统移除动画与 Release R8 构建。
 - 记录冷启动、帧耗时、GPU/RenderThread 和安装包体积基线。
 
@@ -1010,7 +1010,7 @@ backend/app/
 | --- | --- | --- |
 | 应用名称 | 半勺 | 商店重名/商标检索 |
 | applicationId | `top.yucol.banshao` 或团队持有域名反写 | 正式包名一旦发布不可改 |
-| 最低系统 | **Android 14（API 34）** | 已确定首版只面向两台 Android 14+ 设备；公开发布前再评估是否降低 |
+| 最低系统 | **Android 13（API 33）** | `0.2.1` 起降级以覆盖 Android 13 测试机与用户设备 |
 | 视觉特效 | Backdrop 2.0.2，设计系统隔离，三档降级 | 依赖仍快速演进，升级需截图和性能回归 |
 | 构建版本 | Kotlin 2.5.0 / AGP 9.5.3 / CMP 1.13.0 / SDK 37 | 正式建项前做最小依赖兼容 Spike |
 | 首版布局 | 手机竖屏优先 | 平板是否同步首发 |
@@ -1025,6 +1025,6 @@ backend/app/
 
 ## 18. 最终推荐
 
-Android 端采用**原生 Kotlin 2.5 + Compose、Android 14 最低线、API 37 编译/目标、Backdrop 2.0.2 Liquid Glass（通过设计系统隔离并支持 Full/Reduced/Solid 降级）、共享 `/api/v1` 业务后端、独立 Bearer Token 认证、Room 只读缓存与本地草稿**的方案。代码放在当前仓库 `android/`，与后端、Web 一起提交和验证。
+Android 端采用**原生 Kotlin 2.5 + Compose、Android 13 最低线、API 37 编译/目标、Backdrop 2.0.2 Liquid Glass（通过设计系统隔离并支持 Full/Reduced/Solid 降级）、共享 `/api/v1` 业务后端、独立 Bearer Token 认证、Room 只读缓存与本地草稿**的方案。代码放在当前仓库 `android/`，与后端、Web 一起提交和验证。
 
 第一批实现先做依赖兼容 Spike 和后端 App 认证，再打通 Android 核心闭环；不要先做复杂推送、独立仓库、Submodule 或完整离线同步。这样 Web 与 Android 可以持续共享同一份数据与业务规则，同时保留原生玻璃质感、设备会话管理和未来扩展的清晰边界。

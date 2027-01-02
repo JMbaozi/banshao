@@ -21,10 +21,10 @@ android {
 
     defaultConfig {
         applicationId = "top.yucol.banshao"
-        minSdk = 34
+        minSdk = 33
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.2.1"
         buildConfigField("String", "API_BASE_URL", "\"https://spoon.yucol.top/api/v1/\"")
         buildConfigField(
             "String",

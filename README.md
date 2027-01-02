@@ -76,7 +76,7 @@ Android 工具链独立安装在用户目录，不提交到仓库。重新配置
 .\scripts\setup-android.ps1
 ```
 
-当前固定 JDK 17、Kotlin 2.5.0、AGP 9.5.3、Compose 1.13.0、Backdrop 2.0.2、`minSdk 34 / compileSdk 37 / targetSdk 37`。JDK 使用华为云镜像，Android 命令行工具和 Gradle 使用腾讯云镜像，Maven 依赖优先使用阿里云镜像。
+当前固定 JDK 17、Kotlin 2.5.0、AGP 9.5.3、Compose 1.13.0、Backdrop 2.0.2、`minSdk 33 / compileSdk 37 / targetSdk 37`。JDK 使用华为云镜像，Android 命令行工具和 Gradle 使用腾讯云镜像，Maven 依赖优先使用阿里云镜像。
 
 ```powershell
 cd android
@@ -92,6 +92,8 @@ Android JVM 契约测试默认使用本地 Mock 响应；设置 `BANSHAO_INTEGRA
 逐项功能对照、验收范围与签名说明见 [Android v0.1.0 功能对齐与发布记录](docs/android-v0.1.0.md)。
 
 Android `0.2.0` 已加入应用内更新。更新清单优先读取自有域名，自有域名暂不可用时回退到 GitHub Release；发布校验值与渠道状态见 [Android v0.2.0 发布记录](docs/android-v0.2.0.md)，实现与后续发布方式见 [Android 应用内更新](docs/android-in-app-update.md)。普通 App 不能静默覆盖安装，最后一步由用户在 Android 系统安装界面确认。
+
+仓库 `main` 的 Android 版本已更新为 `0.2.1`（`versionCode 4`），最低系统降至 Android 13（API 33）。该版本尚未发布，正式下载仍以 GitHub Releases 与站点更新清单中的 `0.2.0` 为准。
 
 ## 验证
 
@@ -135,7 +137,7 @@ docs/design/      产品与系统设计基线
 
 ## 当前阶段与后续
 
-Web 端已交付 **M0 工程底座 + M1 核心闭环 + M2 主要体验**；Android `v0.1.0` 已对齐当前 Web 的用户功能，并完成正式证书签名发布。Android 目前只面向 Android 14 及以上，尚未上架应用商店。
+Web 端已交付 **M0 工程底座 + M1 核心闭环 + M2 主要体验**；Android `v0.1.0` 已对齐当前 Web 的用户功能，并完成正式证书签名发布。仓库 `main` 的 Android `0.2.1` 支持 Android 13 及以上，已正式发布的 `0.2.0` 仍只支持 Android 14 及以上，尚未上架应用商店。
 
 以下仍属于后续加固项，不应把当前版本误称为“生产验收完成”：
 
