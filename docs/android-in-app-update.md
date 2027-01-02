@@ -47,6 +47,8 @@ GitHub Release 中的清单指向同一 Release 的 APK；自有域名部署包�
 }
 ```
 
+Web PWA 的 Workbox 导航回退同时排除了 `/api/` 与 `/downloads/`。否则已经安装或访问过 Web 版的浏览器会由 Service Worker 把 APK 和 `stable.json` 请求拦截成 SPA 的站内 404 页面；该规则由前端构建测试覆盖。
+
 `version_code` 是唯一的新旧比较依据，必须大于客户端当前值。`minimum_supported_version_code` 大于客户端当前值时，客户端显示不可跳过的兼容性更新提示；默认值 `0` 表示不强制。正式发布不兼容的接口变更时，通过仓库 Actions Variable `BANSHAO_ANDROID_MIN_SUPPORTED_VERSION_CODE` 设置该值。
 
 SHA-256 用于发现下载损坏或清单与安装包不一致，不作为身份信任根。真正阻止伪造安装包的是 Android 对 APK 包名和发布证书的校验；客户端还会在交给系统前比较下载包与当前已安装应用的签名。

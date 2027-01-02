@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+export const navigateFallbackDenylist = [/^\/api\//, /^\/downloads\//];
+
 export default defineConfig({
   plugins: [
     react(),
@@ -31,7 +33,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist,
         runtimeCaching: [
           {
             urlPattern: /\/api\//,
