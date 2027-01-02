@@ -114,7 +114,7 @@ export function LoginPage() {
       </p>
       <div className="mt-7 border-t border-line pt-5">
         <a
-          href="https://github.com/JMbaozi/banshao/releases/download/android-v0.2.0/banshao-android-v0.2.0.apk"
+          href="https://github.com/JMbaozi/banshao/releases/download/android-v0.2.1/banshao-android-v0.2.1.apk"
           download
           className="group flex items-center gap-3 rounded-[var(--radius-md)] border border-line bg-surface/80 px-4 py-3 transition hover:border-primary/40 hover:bg-surface hover:shadow-[var(--shadow-card)]"
         >
@@ -125,11 +125,11 @@ export function LoginPage() {
             <strong className="flex items-center gap-1.5 text-sm text-ink">
               下载 Android 正式版
               <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-bold text-primary">
-                v0.2.0
+                v0.2.1
               </span>
             </strong>
             <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted">
-              Android 14 及以上 · 功能完整版 · 正式签名
+              Android 13 及以上 · 功能完整版 · 正式签名
             </span>
           </span>
           <Download className="size-4 shrink-0 text-primary transition group-hover:translate-y-0.5" />
