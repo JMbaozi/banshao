@@ -23,9 +23,14 @@ android {
         applicationId = "top.yucol.banshao"
         minSdk = 34
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.1.0"
+        versionCode = 3
+        versionName = "0.2.0"
         buildConfigField("String", "API_BASE_URL", "\"https://spoon.yucol.top/api/v1/\"")
+        buildConfigField(
+            "String",
+            "UPDATE_MANIFEST_URL",
+            "\"https://spoon.yucol.top/downloads/android/stable.json\""
+        )
     }
 
     buildFeatures {
@@ -55,9 +60,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("boolean", "UPDATE_ENABLED", "false")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            buildConfigField("boolean", "UPDATE_ENABLED", "true")
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -68,6 +77,7 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             versionNameSuffix = "-preview"
+            buildConfigField("boolean", "UPDATE_ENABLED", "false")
             matchingFallbacks += "release"
         }
     }

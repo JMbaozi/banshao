@@ -19,12 +19,18 @@ import top.yucol.banshao.ui.AuthScreen
 import top.yucol.banshao.ui.BanshaoViewModel
 import top.yucol.banshao.ui.MainScreen
 import top.yucol.banshao.ui.OnboardingScreen
+import top.yucol.banshao.ui.UpdateDialog
 
 @Composable
 fun BanshaoApp() {
     val application = LocalContext.current.applicationContext as BanshaoApplication
     val factory = viewModelFactory {
-        initializer { BanshaoViewModel(application.container.repository) }
+        initializer {
+            BanshaoViewModel(
+                repository = application.container.repository,
+                updater = application.container.updateManager
+            )
+        }
     }
     val viewModel: BanshaoViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -61,5 +67,11 @@ fun BanshaoApp() {
             )
             else -> MainScreen(state, viewModel)
         }
+        UpdateDialog(
+            state = state.update,
+            onDismiss = viewModel::dismissUpdateDialog,
+            onStart = viewModel::startUpdate,
+            onCancelDownload = viewModel::cancelUpdateDownload
+        )
     }
 }

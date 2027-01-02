@@ -51,15 +51,58 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease --console=plain
 
-      - name: Verify and prepare release asset
+      - name: Read built APK version
+        id: apk
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          BADGING="$("$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$APK" | head -n 1)"
+          VERSION_CODE="$(printf '%s\n' "$BADGING" | sed -n "s/.* versionCode='\([0-9][0-9]*\)'.*/\1/p")"
+          VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/.* versionName='\([^']*\)'.*/\1/p")"
+          test -n "$VERSION_CODE"
+          test -n "$VERSION_NAME"
+          TAG_VERSION="${GITHUB_REF_NAME#android-}"
+          EXPECTED_VERSION="${TAG_VERSION#v}"
+          test "$VERSION_NAME" = "$EXPECTED_VERSION"
+          printf 'version_code=%s\nversion_name=%s\n' "$VERSION_CODE" "$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "APK versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+
+      - name: Verify and prepare update assets
+        env:
+          MIN_SUPPORTED_VERSION_CODE: ${{ vars.BANSHAO_ANDROID_MIN_SUPPORTED_VERSION_CODE }}
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK"
           mkdir -p release-assets
-          ASSET="release-assets/banshao-android-${GITHUB_REF_NAME#android-}.apk"
+          TAG_VERSION="${GITHUB_REF_NAME#android-}"
+          ASSET="release-assets/banshao-android-${TAG_VERSION}.apk"
           cp "$APK" "$ASSET"
           sha256sum release-assets/*.apk > release-assets/SHA256SUMS.txt
           cat release-assets/SHA256SUMS.txt
+          NOTES_ARGS=()
+          NOTES_FILE="android/release-notes/${{ steps.apk.outputs.version_name }}.md"
+          if [ -f "$NOTES_FILE" ]; then
+            NOTES_ARGS+=(--notes-file "$NOTES_FILE")
+          fi
+          python3 scripts/build_android_update_manifest.py \
+            --apk-file "$APK" \
+            --output release-assets/stable.json \
+            --apk-url "https://spoon.yucol.top/downloads/android/banshao-android-${TAG_VERSION}.apk" \
+            --version-code "${{ steps.apk.outputs.version_code }}" \
+            --version-name "${{ steps.apk.outputs.version_name }}" \
+            --minimum-supported-version-code "${MIN_SUPPORTED_VERSION_CODE:-0}" \
+            "${NOTES_ARGS[@]}"
+          SITE_DIR="release-site/downloads/android"
+          mkdir -p "$SITE_DIR"
+          cp "$ASSET" "$SITE_DIR/$(basename "$ASSET")"
+          cp release-assets/stable.json "$SITE_DIR/stable.json"
+          tar -C release-site -czf android-update-site.tar.gz downloads
+
+      - name: Upload update site bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-update-site-${{ steps.apk.outputs.version_name }}
+          path: android-update-site.tar.gz
+          if-no-files-found: error
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
@@ -76,6 +119,7 @@ jobs:
             - 记一笔：待复刻、食材、步骤、设备参数、照片、本地草稿、评分
             - 今晚决策：设备/耗时筛选、是否包含实验菜、换一批、就它了
             - 烹饪记录：我做好了、最近开火与首页统计
+            - 应用更新：启动自动检查、设置页手动检查、下载校验与系统覆盖安装
 
             从 `v0.0.1` 调试签名预览版升级时，需要先卸载旧预览包，再安装此正式签名包。
           prerelease: false
@@ -84,3 +128,4 @@ jobs:
           files: |
             release-assets/*.apk
             release-assets/SHA256SUMS.txt
+            release-assets/stable.json

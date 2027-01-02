@@ -23,6 +23,12 @@
   backups/         每日备份与 backup.log
 ```
 
+Android 正式包不由后端容器提供，而是放在 OpenResty 的独立静态目录
+`/www/sites/spoon.yucol.top/downloads/android`。前端文件重新发布不会覆盖该目录；
+`stable.json` 的格式和“先上传 APK、再替换清单”的发布步骤见
+[Android 应用内更新](../docs/android-in-app-update.md)。对应 OpenResty location 已包含在
+`openresty-spoon.https.conf` 与 `openresty-spoon.http.conf` 中，首次启用时需同步配置并重载 OpenResty。
+
 ## 更新后端
 
 ```bash

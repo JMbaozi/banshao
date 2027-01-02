@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -37,8 +38,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import top.yucol.banshao.BuildConfig
 import top.yucol.banshao.data.SpaceDetailDto
 import top.yucol.banshao.designsystem.BanshaoColors
+import top.yucol.banshao.update.UpdatePhase
+import top.yucol.banshao.update.formatUpdateSize
 
 @Composable
 fun SettingsScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
@@ -99,6 +103,149 @@ private fun SettingsTab(label: String, selected: Boolean, modifier: Modifier, on
             fontWeight = FontWeight.Bold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
+    }
+}
+
+@Composable
+private fun AppUpdateCard(state: BanshaoUiState, viewModel: BanshaoViewModel) {
+    val update = state.update
+    val available = update.update
+    PaperCard(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text("应用更新", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "当前版本 ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）",
+                    modifier = Modifier.padding(top = 3.dp),
+                    color = BanshaoColors.InkMuted,
+                    fontSize = 12.sp
+                )
+            }
+            if (available != null) {
+                Text(
+                    "v${available.versionName}",
+                    color = BanshaoColors.Terracotta,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        if (!update.enabled) {
+            Text(
+                "当前是开发或预览构建，不检查正式版本更新。",
+                modifier = Modifier.padding(top = 10.dp),
+                color = BanshaoColors.InkMuted,
+                fontSize = 13.sp
+            )
+            return@PaperCard
+        }
+
+        when (update.phase) {
+            UpdatePhase.Checking -> {
+                Text(
+                    "正在向更新服务确认版本…",
+                    modifier = Modifier.padding(top = 10.dp),
+                    color = BanshaoColors.InkMuted,
+                    fontSize = 13.sp
+                )
+                SecondaryAction(
+                    "正在检查",
+                    {},
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    enabled = false
+                )
+            }
+            UpdatePhase.Downloading -> {
+                val version = available?.versionName ?: ""
+                LinearProgressIndicator(
+                    progress = { update.progress },
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    color = BanshaoColors.Terracotta,
+                    trackColor = BanshaoColors.SurfaceMuted
+                )
+                Text(
+                    "正在下载 v$version：${(update.progress * 100).toInt()}%",
+                    modifier = Modifier.padding(top = 8.dp),
+                    color = BanshaoColors.InkMuted,
+                    fontSize = 13.sp
+                )
+                SecondaryAction(
+                    "取消下载",
+                    viewModel::cancelUpdateDownload,
+                    Modifier.fillMaxWidth().padding(top = 8.dp)
+                )
+            }
+            UpdatePhase.AwaitingConfirmation -> {
+                Text(
+                    available?.let { "v${it.versionName} 已下载并校验，请在系统安装界面确认覆盖安装。" }
+                        ?: "请在系统安装界面确认覆盖安装。",
+                    modifier = Modifier.padding(top = 10.dp),
+                    color = BanshaoColors.Herb,
+                    fontSize = 13.sp
+                )
+                PrimaryAction(
+                    "重新打开安装",
+                    viewModel::startUpdate,
+                    Modifier.fillMaxWidth().padding(top = 10.dp)
+                )
+            }
+            UpdatePhase.Available -> {
+                if (available != null) {
+                    Text(
+                        "新版本 ${available.versionName} 已准备好，安装包 ${formatUpdateSize(available.sizeBytes)}。" +
+                            if (available.mandatory) " 这个版本需要更新后才能继续使用。" else "",
+                        modifier = Modifier.padding(top = 10.dp),
+                        color = BanshaoColors.InkMuted,
+                        fontSize = 13.sp
+                    )
+                    update.message?.let { message ->
+                        Text(
+                            message,
+                            modifier = Modifier.padding(top = 8.dp),
+                            color = if (update.permissionRequired) BanshaoColors.Terracotta else BanshaoColors.Danger,
+                            fontSize = 13.sp
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PrimaryAction(
+                            if (update.permissionRequired) "继续安装" else "下载并更新",
+                            viewModel::startUpdate,
+                            Modifier.weight(1f)
+                        )
+                        SecondaryAction(
+                            "更新说明",
+                            viewModel::showUpdateDialog,
+                            Modifier.weight(1f)
+                        )
+                    }
+                } else {
+                    SecondaryAction(
+                        "检查更新",
+                        viewModel::checkForUpdates,
+                        Modifier.fillMaxWidth().padding(top = 10.dp)
+                    )
+                }
+            }
+            UpdatePhase.Idle -> {
+                Text(
+                    "启动时会自动检查，也可以随时手动确认。",
+                    modifier = Modifier.padding(top = 10.dp),
+                    color = BanshaoColors.InkMuted,
+                    fontSize = 13.sp
+                )
+                SecondaryAction(
+                    "检查更新",
+                    viewModel::checkForUpdates,
+                    Modifier.fillMaxWidth().padding(top = 10.dp)
+                )
+            }
+        }
     }
 }
 
@@ -492,4 +639,6 @@ private fun AccountSettingsContent(state: BanshaoUiState, viewModel: BanshaoView
             enabled = currentPassword.isNotBlank() && newPassword.isNotBlank() && !state.busy
         )
     }
+    Spacer(Modifier.height(14.dp))
+    AppUpdateCard(state, viewModel)
 }

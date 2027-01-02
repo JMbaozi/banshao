@@ -20,6 +20,7 @@
 - Alembic 首版迁移、统一 problem+json 错误、请求 ID、健康检查与基础安全响应头。
 - 1Panel OpenResty 静态前端 + 回环地址后端容器、自动续期 HTTPS 与每日完整性备份。
 - Android 原生客户端功能完整版：Kotlin、Compose 与 Liquid Glass 界面，覆盖账号与空间、首页、菜单筛选与翻车博物馆、菜品详情与版本时间线、完整版本编辑、照片上传、本地草稿、双人独立试吃、今晚推荐和烹饪记录。
+- Android 正式版应用内更新：启动与设置页检查版本、自有域名下载、摘要与签名核验、系统安装器覆盖安装。
 
 ## 本机环境
 
@@ -89,6 +90,8 @@ cd android
 Android JVM 契约测试默认使用本地 Mock 响应；设置 `BANSHAO_INTEGRATION_BASE_URL` 后，会额外对一个隔离的后端执行注册、空间、图片、菜品、版本、试吃、烹饪、筛选、今晚与账号设置的完整原生接口流程。
 
 逐项功能对照、验收范围与签名说明见 [Android v0.1.0 功能对齐与发布记录](docs/android-v0.1.0.md)。
+
+当前 `main` 的 Android 版本为 `0.2.0`，已加入应用内更新。更新清单、校验边界、发布流水线与真机验收要求见 [Android 应用内更新](docs/android-in-app-update.md)。普通 App 不能静默覆盖安装，最后一步由用户在 Android 系统安装界面确认。
 
 ## 验证
 

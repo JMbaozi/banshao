@@ -31,6 +31,13 @@ import top.yucol.banshao.data.TonightResponseDto
 import top.yucol.banshao.data.UserDto
 import top.yucol.banshao.data.VersionDto
 import top.yucol.banshao.data.VersionPayload
+import top.yucol.banshao.update.AndroidUpdateManager
+import top.yucol.banshao.update.InstallLaunchResult
+import top.yucol.banshao.update.UpdateCheckResult
+import top.yucol.banshao.update.UpdateException
+import top.yucol.banshao.update.UpdateInstallEvent
+import top.yucol.banshao.update.UpdatePhase
+import top.yucol.banshao.update.UpdateUiState
 
 enum class AppTab {
     Home,
@@ -82,6 +89,7 @@ data class BanshaoUiState(
     val spaceDetail: SpaceDetailDto? = null,
     val spaceLoading: Boolean = false,
     val invite: InviteResultDto? = null,
+    val update: UpdateUiState = UpdateUiState(),
     val errorMessage: String? = null,
     val noticeMessage: String? = null
 ) {
@@ -89,16 +97,38 @@ data class BanshaoUiState(
         get() = spaces.firstOrNull { it.id == activeSpaceId } ?: spaces.firstOrNull()
 }
 
-class BanshaoViewModel(private val repository: BanshaoRepository) : ViewModel() {
-    private val _uiState = MutableStateFlow(BanshaoUiState())
+class BanshaoViewModel(
+    private val repository: BanshaoRepository,
+    private val updater: AndroidUpdateManager
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(
+        BanshaoUiState(update = UpdateUiState(enabled = updater.enabled))
+    )
     val uiState: StateFlow<BanshaoUiState> = _uiState.asStateFlow()
 
     private val backStack = ArrayDeque<AppRoute>()
     private var menuJob: Job? = null
     private var dishJob: Job? = null
     private var tonightJob: Job? = null
+    private var updateJob: Job? = null
+    private var downloadJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            updater.installEvents.collect { event ->
+                if (event is UpdateInstallEvent.Failed && _uiState.value.update.phase == UpdatePhase.AwaitingConfirmation) {
+                    _uiState.update {
+                        it.copy(
+                            update = it.update.copy(
+                                phase = UpdatePhase.Available,
+                                dialogVisible = true,
+                                message = event.message
+                            )
+                        )
+                    }
+                }
+            }
+        }
         viewModelScope.launch {
             val restored = repository.restore()
             if (restored == null) {
@@ -107,6 +137,7 @@ class BanshaoViewModel(private val repository: BanshaoRepository) : ViewModel() 
                 activate(restored)
             }
         }
+        viewModelScope.launch { runUpdateCheck(manual = false) }
     }
 
     fun login(email: String, password: String) = mutate {
@@ -546,6 +577,209 @@ class BanshaoViewModel(private val repository: BanshaoRepository) : ViewModel() 
 
     fun clearError() = clearMessage()
 
+    fun checkForUpdates() {
+        synchronized(this) {
+            if (
+                !updater.enabled ||
+                updateJob?.isActive == true ||
+                downloadJob?.isActive == true ||
+                _uiState.value.update.phase == UpdatePhase.Checking
+            ) {
+                return
+            }
+            updateJob = viewModelScope.launch { runUpdateCheck(manual = true) }
+        }
+    }
+
+    fun showUpdateDialog() {
+        if (_uiState.value.update.update == null) return
+        _uiState.update { it.copy(update = it.update.copy(dialogVisible = true)) }
+    }
+
+    fun dismissUpdateDialog() {
+        val update = _uiState.value.update
+        if (update.update?.mandatory == true) return
+        if (update.phase == UpdatePhase.Downloading) return
+        _uiState.update { it.copy(update = it.update.copy(dialogVisible = false)) }
+    }
+
+    fun startUpdate() {
+        val available = _uiState.value.update.update ?: return
+        if (!updater.enabled) return
+        synchronized(this) {
+            if (downloadJob?.isActive == true) return
+            downloadJob = viewModelScope.launch {
+                _uiState.update {
+                    it.copy(
+                        update = it.update.copy(
+                            phase = UpdatePhase.Downloading,
+                            downloadedBytes = 0L,
+                            dialogVisible = true,
+                            permissionRequired = false,
+                            message = null
+                        )
+                    )
+                }
+                try {
+                    val apkFile = updater.prepareUpdate(available) { downloaded, _ ->
+                        _uiState.update { state ->
+                            if (
+                                state.update.phase == UpdatePhase.Downloading &&
+                                state.update.update?.versionCode == available.versionCode
+                            ) {
+                                state.copy(
+                                    update = state.update.copy(downloadedBytes = downloaded)
+                                )
+                            } else {
+                                state
+                            }
+                        }
+                    }
+                    val result = updater.installPrepared(available, apkFile)
+                    _uiState.update { state ->
+                        if (state.update.update?.versionCode != available.versionCode) {
+                            state
+                        } else if (result == InstallLaunchResult.Started) {
+                            state.copy(
+                                update = state.update.copy(
+                                    phase = UpdatePhase.AwaitingConfirmation,
+                                    downloadedBytes = available.sizeBytes,
+                                    permissionRequired = false,
+                                    message = null
+                                )
+                            )
+                        } else {
+                            state.copy(
+                                update = state.update.copy(
+                                    phase = UpdatePhase.Available,
+                                    permissionRequired = true,
+                                    message = "请先允许半勺安装未知应用，返回后再点“继续安装”。"
+                                )
+                            )
+                        }
+                    }
+                } catch (error: CancellationException) {
+                    _uiState.update { state ->
+                        if (state.update.update?.versionCode == available.versionCode) {
+                            state.copy(
+                                update = state.update.copy(
+                                    phase = UpdatePhase.Available,
+                                    downloadedBytes = 0L,
+                                    message = null
+                                )
+                            )
+                        } else {
+                            state
+                        }
+                    }
+                    throw error
+                } catch (error: UpdateException) {
+                    _uiState.update { state ->
+                        if (state.update.update?.versionCode == available.versionCode) {
+                            state.copy(
+                                update = state.update.copy(
+                                    phase = UpdatePhase.Available,
+                                    permissionRequired = false,
+                                    dialogVisible = true,
+                                    message = error.message
+                                )
+                            )
+                        } else {
+                            state
+                        }
+                    }
+                } catch (_: RuntimeException) {
+                    _uiState.update { state ->
+                        if (state.update.update?.versionCode == available.versionCode) {
+                            state.copy(
+                                update = state.update.copy(
+                                    phase = UpdatePhase.Available,
+                                    permissionRequired = false,
+                                    dialogVisible = true,
+                                    message = "更新没有完成，请稍后重试。"
+                                )
+                            )
+                        } else {
+                            state
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun cancelUpdateDownload() {
+        downloadJob?.cancel()
+        updater.cancelDownload()
+    }
+
+    private suspend fun runUpdateCheck(manual: Boolean) {
+        val before = _uiState.value.update
+        if (!updater.enabled || before.phase == UpdatePhase.Checking) return
+        if (!manual && (before.phase == UpdatePhase.Downloading || before.phase == UpdatePhase.AwaitingConfirmation)) {
+            return
+        }
+        _uiState.update {
+            it.copy(
+                update = it.update.copy(
+                    phase = UpdatePhase.Checking,
+                    permissionRequired = false,
+                    message = null
+                )
+            )
+        }
+        try {
+            when (val result = updater.check(force = manual)) {
+                UpdateCheckResult.Skipped -> restoreUpdateState(before)
+                UpdateCheckResult.UpToDate -> {
+                    _uiState.update {
+                        it.copy(
+                            update = it.update.copy(
+                                phase = UpdatePhase.Idle,
+                                update = null,
+                                downloadedBytes = 0L,
+                                dialogVisible = false,
+                                permissionRequired = false,
+                                message = null
+                            )
+                        )
+                    }
+                    if (manual) notify("已经是最新版本。")
+                }
+                is UpdateCheckResult.Available -> {
+                    _uiState.update {
+                        it.copy(
+                            update = it.update.copy(
+                                phase = UpdatePhase.Available,
+                                update = result.update,
+                                downloadedBytes = 0L,
+                                dialogVisible = true,
+                                permissionRequired = false,
+                                message = null
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (error: CancellationException) {
+            restoreUpdateState(before)
+            throw error
+        } catch (error: UpdateException) {
+            restoreUpdateState(before)
+            if (manual) notify(error.message ?: "检查更新失败，请稍后重试。")
+        } catch (_: Throwable) {
+            restoreUpdateState(before)
+            if (manual) notify("检查更新失败，请稍后重试。")
+        }
+    }
+
+    private fun restoreUpdateState(previous: UpdateUiState) {
+        _uiState.update {
+            val phase = if (previous.phase == UpdatePhase.Checking) UpdatePhase.Idle else previous.phase
+            it.copy(update = previous.copy(phase = phase))
+        }
+    }
+
     private fun loadDish(dishId: String, versionId: String?) {
         dishJob?.cancel()
         dishJob = viewModelScope.launch {
@@ -704,7 +938,10 @@ class BanshaoViewModel(private val repository: BanshaoRepository) : ViewModel() 
                 block()
                 if (clearSession) {
                     backStack.clear()
-                    _uiState.value = BanshaoUiState(loading = false)
+                    _uiState.value = BanshaoUiState(
+                        loading = false,
+                        update = _uiState.value.update
+                    )
                 } else {
                     _uiState.update { it.copy(busy = false) }
                 }
