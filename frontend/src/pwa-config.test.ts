@@ -8,7 +8,7 @@ describe("PWA navigation fallback", () => {
 
     expect(denied("/api/v1/health")).toBe(true);
     expect(denied("/downloads/android/stable.json")).toBe(true);
-    expect(denied("/downloads/android/banshao-android-v0.2.1.apk")).toBe(true);
+    expect(denied("/downloads/android/banshao-android-v0.2.2.apk")).toBe(true);
     expect(denied("/menu")).toBe(false);
   });
 });

@@ -1,10 +1,10 @@
 # 半勺 Android 原生客户端与后端适配设计
 
-> 版本：v0.2.1（Android 13 与 Liquid Glass 基线修订稿）
+> 版本：v0.2.2（Pop 主界面与官方液态玻璃底栏修订稿）
 >
-> 更新日期：2026-12-20
+> 更新日期：2027-01-02
 >
-> 目标平台：Android 原生，Kotlin + Jetpack Compose + Backdrop Liquid Glass
+> 目标平台：Android 原生，Kotlin + Jetpack Compose + Pop 撞色界面与底部官方 Liquid Glass
 >
 > 线上 API：`https://spoon.yucol.top/api/v1`
 >

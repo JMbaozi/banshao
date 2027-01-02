@@ -2,9 +2,30 @@
 
 两个人的自创菜单：把每次自创、改良、翻车与重做都留下来，形成一份只属于两个人的私房菜单。
 
-当前仓库已经从纯设计稿推进到**可运行的核心产品切片**。设计基线见 [产品与系统设计文档 v0.2](docs/design/banshao-design.md)，原生客户端方案见 [Android 客户端与后端适配设计 v0.2.1](docs/design/banshao-android-design.md)。
+当前仓库已经从纯设计稿推进到**可运行的核心产品切片**。设计基线见 [产品与系统设计文档 v0.2](docs/design/banshao-design.md)，原生客户端方案见 [Android 客户端与后端适配设计 v0.2.2](docs/design/banshao-android-design.md)。
 
 线上地址：<https://spoon.yucol.top>
+
+## 界面预览
+
+### Android
+
+<p>
+  <img src="docs/screenshots/app-home.webp" width="170" alt="Android 首页" />
+  <img src="docs/screenshots/app-menu.webp" width="170" alt="Android 菜单" />
+  <img src="docs/screenshots/app-dish.webp" width="170" alt="Android 菜品详情" />
+  <img src="docs/screenshots/app-create.webp" width="170" alt="Android 记一笔" />
+  <img src="docs/screenshots/app-tonight.webp" width="170" alt="Android 今晚推荐" />
+</p>
+
+### Web
+
+<p>
+  <img src="docs/screenshots/web-home.webp" width="300" alt="Web 首页" />
+  <img src="docs/screenshots/web-menu.webp" width="300" alt="Web 菜单" />
+  <img src="docs/screenshots/web-dish.webp" width="300" alt="Web 菜品详情" />
+  <img src="docs/screenshots/web-tonight.webp" width="300" alt="Web 今晚推荐" />
+</p>
 
 ## 现在可以做什么
 
@@ -85,13 +106,13 @@ cd android
 
 `preview` 构建用于开发验证，使用 Android 调试证书签名，输出在 `android/app/build/outputs/apk/preview/app-preview.apk`。正式包由 `android-v*` 标签触发 GitHub Actions：工作流恢复受保护的签名材料、构建 `release` APK、使用 `apksigner` 验签并发布 GitHub Release。签名密钥与口令只保存在仓库外的受保护位置及 GitHub Encrypted Secrets 中，不进入 Git。
 
-当前正式版为 [Android v0.2.1](https://github.com/JMbaozi/banshao/releases/tag/android-v0.2.1)，已发布到 GitHub Releases 和自有站点，可通过 Web 登录页或 `https://spoon.yucol.top/downloads/android/` 下载。`android-v0.1.0` 是首个功能完整且使用正式发布证书签名的版本，`android-v0.2.0` 首次加入应用内更新。Android 默认连接 `https://spoon.yucol.top/api/v1/`，使用 App 专用 Bearer Token，不共享 Web Cookie。生产环境已有真实数据，联调不得运行清库或破坏性测试。
+当前正式版为 [Android v0.2.2](https://github.com/JMbaozi/banshao/releases/tag/android-v0.2.2)，已发布到 GitHub Releases 和自有站点，可通过 Web 登录页或 `https://spoon.yucol.top/downloads/android/` 下载。`android-v0.2.2` 带来 Pop 撞色主界面、全新半勺品牌标与官方 AndroidLiquidGlass 液态玻璃底栏。`android-v0.1.0` 是首个功能完整且使用正式发布证书签名的版本，`android-v0.2.0` 首次加入应用内更新。Android 默认连接 `https://spoon.yucol.top/api/v1/`，使用 App 专用 Bearer Token，不共享 Web Cookie。生产环境已有真实数据，联调不得运行清库或破坏性测试。
 
 Android JVM 契约测试默认使用本地 Mock 响应；设置 `BANSHAO_INTEGRATION_BASE_URL` 后，会额外对一个隔离的后端执行注册、空间、图片、菜品、版本、试吃、烹饪、筛选、今晚与账号设置的完整原生接口流程。
 
 逐项功能对照、验收范围与签名说明见 [Android v0.1.0 功能对齐与发布记录](docs/android-v0.1.0.md)。
 
-Android `0.2.1` 是当前正式版，最低系统降至 Android 13（API 33），并保留应用内更新。更新清单优先读取自有域名，自有域名暂不可用时回退到 GitHub Release；发布校验值与渠道状态见 [Android v0.2.1 发布记录](docs/android-v0.2.1.md)，实现与后续发布方式见 [Android 应用内更新](docs/android-in-app-update.md)。普通 App 不能静默覆盖安装，最后一步由用户在 Android 系统安装界面确认。
+Android `0.2.2` 是当前正式版，最低系统保持 Android 13（API 33），并保留应用内更新。更新清单优先读取自有域名，自有域名暂不可用时回退到 GitHub Release；发布校验值与渠道状态见 [Android v0.2.2 发布记录](docs/android-v0.2.2.md)，实现与后续发布方式见 [Android 应用内更新](docs/android-in-app-update.md)。普通 App 不能静默覆盖安装，最后一步由用户在 Android 系统安装界面确认。
 
 ## 验证
 
@@ -135,7 +156,7 @@ docs/design/      产品与系统设计基线
 
 ## 当前阶段与后续
 
-Web 端已交付 **M0 工程底座 + M1 核心闭环 + M2 主要体验**；Android `v0.1.0` 已对齐当前 Web 的用户功能，并完成正式证书签名发布。当前正式版 Android `0.2.1` 支持 Android 13 及以上，已发布到 GitHub Releases 和自有站点，尚未上架应用商店。
+Web 端已交付 **M0 工程底座 + M1 核心闭环 + M2 主要体验**；Android `v0.1.0` 已对齐当前 Web 的用户功能，并完成正式证书签名发布。当前正式版 Android `0.2.2` 支持 Android 13 及以上，已发布到 GitHub Releases 和自有站点，尚未上架应用商店。
 
 以下仍属于后续加固项，不应把当前版本误称为“生产验收完成”：
 
