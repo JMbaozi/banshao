@@ -9,6 +9,8 @@
 > 线上 API：`https://spoon.yucol.top/api/v1`
 >
 > 关联基线：[产品与系统设计文档 v0.2](banshao-design.md)
+>
+> **v0.2.2 更新说明**：Android 界面已切换到 [Pop 撞色界面](banshao-pop-ui.md)，移除 Backdrop / Liquid Glass 依赖。下方关于 Liquid Glass、Backdrop 与 GlassSurface 的内容仅作为 v0.2.1 历史基线保留。
 
 ## 0. 文档结论
 

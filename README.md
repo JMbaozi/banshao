@@ -19,7 +19,7 @@
 - 响应式纸张感界面、移动端底部导航、PWA manifest 与离线应用壳。
 - Alembic 首版迁移、统一 problem+json 错误、请求 ID、健康检查与基础安全响应头。
 - 1Panel OpenResty 静态前端 + 回环地址后端容器、自动续期 HTTPS 与每日完整性备份。
-- Android 原生客户端功能完整版：Kotlin、Compose 与 Liquid Glass 界面，覆盖账号与空间、首页、菜单筛选与翻车博物馆、菜品详情与版本时间线、完整版本编辑、照片上传、本地草稿、双人独立试吃、今晚推荐和烹饪记录。
+- Android 原生客户端功能完整版：Kotlin、Compose 与 Pop 撞色界面（纯白场、六色平涂、粗圆黑字与黑胶囊），覆盖账号与空间、首页、菜单筛选与翻车博物馆、菜品详情与版本时间线、完整版本编辑、照片上传、本地草稿、双人独立试吃、今晚推荐和烹饪记录；品牌标见 [半勺 SVG](docs/brand/banshao-mark.svg)。
 - Android 正式版应用内更新：启动与设置页检查版本、自有域名下载、摘要与签名核验、系统安装器覆盖安装。
 
 ## 本机环境
@@ -76,7 +76,7 @@ Android 工具链独立安装在用户目录，不提交到仓库。重新配置
 .\scripts\setup-android.ps1
 ```
 
-当前固定 JDK 17、Kotlin 2.5.0、AGP 9.5.3、Compose 1.13.0、Backdrop 2.0.2、`minSdk 33 / compileSdk 37 / targetSdk 37`。JDK 使用华为云镜像，Android 命令行工具和 Gradle 使用腾讯云镜像，Maven 依赖优先使用阿里云镜像。
+当前固定 JDK 17、Kotlin 2.5.0、AGP 9.5.3、Compose 1.13.0、`minSdk 33 / compileSdk 37 / targetSdk 37`。JDK 使用华为云镜像，Android 命令行工具和 Gradle 使用腾讯云镜像，Maven 依赖优先使用阿里云镜像。
 
 ```powershell
 cd android
