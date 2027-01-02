@@ -65,16 +65,16 @@ fun GlassSurface(
                         blur(5.dp.toPx())
                     }
                     lens(
-                        if (liquid) 18.dp.toPx() else 14.dp.toPx(),
-                        if (liquid) 46.dp.toPx() else 28.dp.toPx()
+                        if (liquid) 12.dp.toPx() else 14.dp.toPx(),
+                        if (liquid) 22.dp.toPx() else 28.dp.toPx()
                     )
                 },
                 onDrawSurface = {
                     if (liquid) {
-                        drawRect(tint.copy(alpha = 0.16f))
+                        drawRect(tint.copy(alpha = 0.30f))
                         drawRoundRect(
                             brush = Brush.verticalGradient(
-                                listOf(Color.White.copy(alpha = 0.4f), Color.White.copy(alpha = 0.02f))
+                                listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.08f))
                             ),
                             cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius.toPx())
                         )
