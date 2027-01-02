@@ -35,13 +35,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: 5 * 60 * 1000
   });
 
+  const clearAuth = useCallback(() => {
+    void queryClient.cancelQueries(undefined, { revert: false });
+    queryClient.setQueryData<MeResponse | null>(["me"], null);
+    queryClient.removeQueries({
+      predicate: (cachedQuery) => cachedQuery.queryKey[0] !== "me"
+    });
+  }, [queryClient]);
+
   useEffect(() => {
     const onUnauthorized = () => {
-      queryClient.clear();
+      clearAuth();
     };
     window.addEventListener("banshao:unauthorized", onUnauthorized);
     return () => window.removeEventListener("banshao:unauthorized", onUnauthorized);
-  }, [queryClient]);
+  }, [clearAuth]);
 
   const data = query.data ?? null;
   const activeSpace = useMemo(() => {
@@ -56,10 +64,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: ["me"] });
-  }, [queryClient]);
-
-  const clearAuth = useCallback(() => {
-    queryClient.clear();
   }, [queryClient]);
 
   const value = useMemo(

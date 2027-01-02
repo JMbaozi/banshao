@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, LogOut, Save, ShieldCheck, UserRound } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../app/auth";
 import { useToast } from "../app/toast";
 import { Avatar, Button, Input, PageIntro } from "../components/ui";
@@ -10,7 +10,6 @@ import { api, ApiError } from "../lib/api/client";
 export function AccountSettingsPage() {
   const { data, refresh, clearAuth } = useAuth();
   const user = data!.user;
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [nickname, setNickname] = useState(user.nickname);
@@ -40,7 +39,6 @@ export function AccountSettingsPage() {
     mutationFn: () => api("/auth/logout", { method: "POST" }),
     onSettled: () => {
       clearAuth();
-      navigate("/login", { replace: true });
     }
   });
   const changePassword = () => {

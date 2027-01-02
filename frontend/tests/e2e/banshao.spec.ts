@@ -134,6 +134,17 @@ test("今晚决策与烹饪记录：从候选到最近做过", async ({ page }) 
   await expect(page.getByText(/小半 做的/).first()).toBeVisible();
 });
 
+test("主动退出后立即回到登录页", async ({ page }) => {
+  await register(page, "小半");
+  await createFirstSpace(page);
+  await page.goto("/settings/account");
+  await page.getByRole("button", { name: "退出当前账号" }).click();
+  await expect(page).toHaveURL(/\/login(?:\?|$)/);
+  await expect(page.getByRole("heading", { name: "回到我们的厨房" })).toBeVisible();
+  await page.reload();
+  await expect(page).toHaveURL(/\/login(?:\?|$)/);
+});
+
 test("移动端 390px 核心页面不横向溢出", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
