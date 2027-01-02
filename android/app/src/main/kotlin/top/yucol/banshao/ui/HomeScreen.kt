@@ -59,16 +59,6 @@ fun HomeScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
                     label = "${state.activeSpace?.name ?: "我们的厨房"}  ▾",
                     onClick = { spaceMenuOpen = true }
                 )
-                Text(
-                    if (state.overviewLoading) "正在刷新…" else "刷新首页",
-                    modifier = Modifier
-                        .padding(top = 4.dp)
-                        .clickable(enabled = !state.overviewLoading, onClick = viewModel::refresh)
-                        .padding(4.dp),
-                    color = BanshaoColors.Ink,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
                 DropdownMenu(expanded = spaceMenuOpen, onDismissRequest = { spaceMenuOpen = false }) {
                     state.spaces.forEach { space ->
                         DropdownMenuItem(
