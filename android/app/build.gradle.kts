@@ -31,6 +31,11 @@ android {
             "UPDATE_MANIFEST_URL",
             "\"https://spoon.yucol.top/downloads/android/stable.json\""
         )
+        buildConfigField(
+            "String",
+            "UPDATE_FALLBACK_MANIFEST_URL",
+            "\"https://github.com/JMbaozi/banshao/releases/latest/download/stable.json\""
+        )
     }
 
     buildFeatures {

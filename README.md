@@ -85,13 +85,13 @@ cd android
 
 `preview` 构建用于开发验证，使用 Android 调试证书签名，输出在 `android/app/build/outputs/apk/preview/app-preview.apk`。正式包由 `android-v*` 标签触发 GitHub Actions：工作流恢复受保护的签名材料、构建 `release` APK、使用 `apksigner` 验签并发布 GitHub Release。签名密钥与口令只保存在仓库外的受保护位置及 GitHub Encrypted Secrets 中，不进入 Git。
 
-`android-v0.1.0` 是首个功能完整且使用正式发布证书签名的 Android 版本，可从 [GitHub Releases](https://github.com/JMbaozi/banshao/releases/tag/android-v0.1.0) 或 Web 登录页下载。Android 默认连接 `https://spoon.yucol.top/api/v1/`，使用 App 专用 Bearer Token，不共享 Web Cookie。生产环境已有真实数据，联调不得运行清库或破坏性测试。
+当前正式版为 [Android v0.2.0](https://github.com/JMbaozi/banshao/releases/tag/android-v0.2.0)，可从 GitHub Releases 或 Web 登录页下载。`android-v0.1.0` 是首个功能完整且使用正式发布证书签名的版本。Android 默认连接 `https://spoon.yucol.top/api/v1/`，使用 App 专用 Bearer Token，不共享 Web Cookie。生产环境已有真实数据，联调不得运行清库或破坏性测试。
 
 Android JVM 契约测试默认使用本地 Mock 响应；设置 `BANSHAO_INTEGRATION_BASE_URL` 后，会额外对一个隔离的后端执行注册、空间、图片、菜品、版本、试吃、烹饪、筛选、今晚与账号设置的完整原生接口流程。
 
 逐项功能对照、验收范围与签名说明见 [Android v0.1.0 功能对齐与发布记录](docs/android-v0.1.0.md)。
 
-当前 `main` 的 Android 版本为 `0.2.0`，已加入应用内更新。更新清单、校验边界、发布流水线与真机验收要求见 [Android 应用内更新](docs/android-in-app-update.md)。普通 App 不能静默覆盖安装，最后一步由用户在 Android 系统安装界面确认。
+Android `0.2.0` 已加入应用内更新。更新清单优先读取自有域名，自有域名暂不可用时回退到 GitHub Release；校验边界、发布流水线与真机验收要求见 [Android 应用内更新](docs/android-in-app-update.md)。普通 App 不能静默覆盖安装，最后一步由用户在 Android 系统安装界面确认。
 
 ## 验证
 

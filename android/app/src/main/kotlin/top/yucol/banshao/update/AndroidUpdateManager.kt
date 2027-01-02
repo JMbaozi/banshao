@@ -34,6 +34,7 @@ class AndroidUpdateManager(
     context: Context,
     private val client: OkHttpClient,
     private val manifestUrl: String,
+    private val fallbackManifestUrl: String? = null,
     private val currentVersionCode: Long = BuildConfig.VERSION_CODE.toLong(),
     val enabled: Boolean = BuildConfig.UPDATE_ENABLED,
     private val clock: () -> Long = System::currentTimeMillis
@@ -69,8 +70,7 @@ class AndroidUpdateManager(
             }
             return UpdateCheckResult.Skipped
         }
-        val json = fetchManifest()
-        val update = parseAndSelectAndroidUpdate(json, packageName, currentVersionCode)
+        val (json, update) = fetchManifestAndSelect()
         preferences.edit {
             putLong(KEY_LAST_CHECK_AT, now)
             if (update?.mandatory == true) {
@@ -293,9 +293,24 @@ class AndroidUpdateManager(
         _installEvents.tryEmit(UpdateInstallEvent.Failed(message))
     }
 
-    private suspend fun fetchManifest(): String = withContext(Dispatchers.IO) {
+    private suspend fun fetchManifestAndSelect(): Pair<String, AndroidUpdate?> {
+        val urls = listOfNotNull(manifestUrl, fallbackManifestUrl).distinct()
+        var firstError: UpdateException? = null
+        for (url in urls) {
+            try {
+                val json = fetchManifest(url)
+                val update = parseAndSelectAndroidUpdate(json, packageName, currentVersionCode)
+                return json to update
+            } catch (error: UpdateException) {
+                if (firstError == null) firstError = error
+            }
+        }
+        throw firstError ?: UpdateException("MANIFEST_URL", "更新检查地址配置无效。")
+    }
+
+    private suspend fun fetchManifest(url: String): String = withContext(Dispatchers.IO) {
         val request = Request.Builder()
-            .url(manifestUrl)
+            .url(url)
             .cacheControl(okhttp3.CacheControl.FORCE_NETWORK)
             .build()
         try {

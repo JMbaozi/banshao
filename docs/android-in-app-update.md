@@ -16,11 +16,19 @@ Android 正式版从 `0.2.0` 开始支持检查更新、下载更新包并在用
 
 ## 版本清单
 
-正式版固定读取：
+正式版优先读取自有域名：
 
 ```text
 https://spoon.yucol.top/downloads/android/stable.json
 ```
+
+自有域名尚未部署或暂时不可用时，客户端会回退读取 GitHub Release 的最新正式版清单：
+
+```text
+https://github.com/JMbaozi/banshao/releases/latest/download/stable.json
+```
+
+GitHub Release 中的清单指向同一 Release 的 APK；自有域名部署包中的清单指向自有域名 APK。两条路径描述同一 `versionCode`、大小和 SHA-256，APK 证书校验规则完全相同。
 
 清单位于 `deploy/openresty-spoon.*.conf` 单独声明的静态目录，不与 Web 前端构建产物混放。示例：
 
@@ -58,8 +66,8 @@ SHA-256 用于发现下载损坏或清单与安装包不一致，不作为身份
 2. 在 `android/release-notes/<version>.md` 添加面向用户的更新说明；不提供时使用通用的稳定性修复文案。
 3. 需要强制升级时设置 GitHub Actions Variable `BANSHAO_ANDROID_MIN_SUPPORTED_VERSION_CODE`，否则保持未设置或 `0`。
 4. 推送 `android-v<version>` 标签。工作流继续验签并发布 GitHub Release，同时生成：
-   - GitHub Release 中的 APK、`stable.json` 和 `SHA256SUMS.txt`；
-   - 名为 `android-update-site-<version>` 的 Actions Artifact，包含可部署的 `downloads/android` 目录。
+   - GitHub Release 中的 APK、指向该 Release APK 的 `stable.json` 和 `SHA256SUMS.txt`；
+   - 名为 `android-update-site-<version>` 的 Actions Artifact，包含指向自有域名 APK 的 `stable.json` 与可部署的 `downloads/android` 目录。
 5. 下载并解压该 Artifact 到服务器临时目录。先部署不可变 APK，再原子替换版本清单：
 
    ```bash

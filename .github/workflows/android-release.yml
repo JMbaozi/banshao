@@ -83,18 +83,26 @@ jobs:
           if [ -f "$NOTES_FILE" ]; then
             NOTES_ARGS+=(--notes-file "$NOTES_FILE")
           fi
-          python3 scripts/build_android_update_manifest.py \
-            --apk-file "$APK" \
-            --output release-assets/stable.json \
-            --apk-url "https://spoon.yucol.top/downloads/android/banshao-android-${TAG_VERSION}.apk" \
-            --version-code "${{ steps.apk.outputs.version_code }}" \
-            --version-name "${{ steps.apk.outputs.version_name }}" \
-            --minimum-supported-version-code "${MIN_SUPPORTED_VERSION_CODE:-0}" \
+          PUBLISHED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          COMMON_ARGS=(
+            --apk-file "$APK"
+            --version-code "${{ steps.apk.outputs.version_code }}"
+            --version-name "${{ steps.apk.outputs.version_name }}"
+            --minimum-supported-version-code "${MIN_SUPPORTED_VERSION_CODE:-0}"
+            --published-at "$PUBLISHED_AT"
             "${NOTES_ARGS[@]}"
+          )
+          python3 scripts/build_android_update_manifest.py \
+            "${COMMON_ARGS[@]}" \
+            --output release-assets/stable.json \
+            --apk-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/banshao-android-${TAG_VERSION}.apk"
           SITE_DIR="release-site/downloads/android"
           mkdir -p "$SITE_DIR"
           cp "$ASSET" "$SITE_DIR/$(basename "$ASSET")"
-          cp release-assets/stable.json "$SITE_DIR/stable.json"
+          python3 scripts/build_android_update_manifest.py \
+            "${COMMON_ARGS[@]}" \
+            --output "$SITE_DIR/stable.json" \
+            --apk-url "https://spoon.yucol.top/downloads/android/banshao-android-${TAG_VERSION}.apk"
           tar -C release-site -czf android-update-site.tar.gz downloads
 
       - name: Upload update site bundle

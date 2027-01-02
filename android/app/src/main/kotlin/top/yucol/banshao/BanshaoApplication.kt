@@ -25,6 +25,7 @@ class AppContainer(application: Application) {
     val updateManager = AndroidUpdateManager(
         context = application,
         client = clients.second,
-        manifestUrl = BuildConfig.UPDATE_MANIFEST_URL
+        manifestUrl = BuildConfig.UPDATE_MANIFEST_URL,
+        fallbackManifestUrl = BuildConfig.UPDATE_FALLBACK_MANIFEST_URL
     )
 }
