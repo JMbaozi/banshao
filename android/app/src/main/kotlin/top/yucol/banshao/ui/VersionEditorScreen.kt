@@ -45,6 +45,7 @@ import top.yucol.banshao.data.MediaAssetDto
 import top.yucol.banshao.data.TastingInputDto
 import top.yucol.banshao.data.VersionPayload
 import top.yucol.banshao.designsystem.BanshaoColors
+import top.yucol.banshao.designsystem.popColor
 
 @Composable
 fun DishCreateScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
@@ -98,27 +99,27 @@ fun DishCreateScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = if (withVersion) BanshaoColors.TerracottaSoft else BanshaoColors.SurfaceMuted,
+                shape = RoundedCornerShape(50),
+                color = if (withVersion) BanshaoColors.Ink else BanshaoColors.Plastic,
                 modifier = Modifier.weight(1f).clickable { withVersion = true }
             ) {
                 Text(
                     "记下做过的一版",
                     modifier = Modifier.padding(vertical = 15.dp),
-                    color = if (withVersion) BanshaoColors.TerracottaDark else BanshaoColors.InkMuted,
+                    color = if (withVersion) BanshaoColors.Field else BanshaoColors.Ink,
                     fontWeight = FontWeight.Bold,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             }
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = if (!withVersion) BanshaoColors.TerracottaSoft else BanshaoColors.SurfaceMuted,
+                shape = RoundedCornerShape(50),
+                color = if (!withVersion) BanshaoColors.Ink else BanshaoColors.Plastic,
                 modifier = Modifier.weight(1f).clickable { withVersion = false }
             ) {
                 Text(
                     "先放待复刻",
                     modifier = Modifier.padding(vertical = 15.dp),
-                    color = if (!withVersion) BanshaoColors.TerracottaDark else BanshaoColors.InkMuted,
+                    color = if (!withVersion) BanshaoColors.Field else BanshaoColors.Ink,
                     fontWeight = FontWeight.Bold,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
@@ -180,7 +181,7 @@ fun DishCreateScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
                         Text(
                             listOf("", "翻车", "将就", "还能吃", "不错", "招牌")[score],
                             modifier = Modifier.padding(start = 10.dp),
-                            color = Color(0xFF8A4F0F),
+                            color = BanshaoColors.Ink,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -324,12 +325,12 @@ fun VersionEditorScreen(
 
         if (!editing) {
             Spacer(Modifier.height(16.dp))
-            PaperCard(Modifier.fillMaxWidth(), color = Color(0xFFFFF8E8)) {
+            PaperCard(Modifier.fillMaxWidth(), color = BanshaoColors.Lemon) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.clickable { setAsCurrent = !setAsCurrent }
                 ) {
-                    Text(if (setAsCurrent) "☑" else "☐", fontSize = 24.sp, color = BanshaoColors.Terracotta)
+                    Text(if (setAsCurrent) "✓" else "○", fontSize = 22.sp, color = BanshaoColors.Ink, fontWeight = FontWeight.Black)
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text("保存后把这版设为当前版本", fontWeight = FontWeight.Bold)
@@ -746,11 +747,11 @@ fun VersionFormFields(
 @Composable
 private fun SectionNumber(number: String, title: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Surface(shape = CircleShape, color = BanshaoColors.TerracottaSoft) {
+        Surface(shape = CircleShape, color = popColor(number.hashCode())) {
             Text(
                 number,
                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                color = BanshaoColors.Terracotta,
+                color = BanshaoColors.Ink,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp
             )
@@ -779,7 +780,7 @@ private fun FormField(
         singleLine = minLines == 1,
         minLines = minLines,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        shape = RoundedCornerShape(14.dp)
+        shape = RoundedCornerShape(18.dp)
     )
 }
 

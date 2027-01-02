@@ -1,6 +1,7 @@
 package top.yucol.banshao.ui
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +27,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -52,6 +53,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import top.yucol.banshao.data.TastingDto
 import top.yucol.banshao.designsystem.BanshaoColors
+import top.yucol.banshao.designsystem.popColor
 
 @Composable
 fun ScreenHeader(
@@ -63,22 +65,28 @@ fun ScreenHeader(
 ) {
     Column(Modifier.fillMaxWidth()) {
         if (onBack != null) {
-            Text(
-                "‹ 返回",
-                color = BanshaoColors.Terracotta,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .clickable(onClick = onBack)
-                    .padding(vertical = 8.dp, horizontal = 2.dp)
-            )
-            Spacer(Modifier.height(4.dp))
+            Surface(
+                shape = CircleShape,
+                color = BanshaoColors.Plastic,
+                modifier = Modifier.clickable(onClick = onBack)
+            ) {
+                Text(
+                    "‹",
+                    color = BanshaoColors.Ink,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 24.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp)
+                )
+            }
+            Spacer(Modifier.height(10.dp))
         }
         if (eyebrow != null) {
             Text(
                 eyebrow,
-                color = BanshaoColors.Terracotta,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp
+                color = BanshaoColors.Mute,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                letterSpacing = 0.6.sp
             )
         }
         Row(
@@ -120,9 +128,9 @@ fun PaperCard(
     val clickableModifier = if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)
     Surface(
         modifier = modifier.then(clickableModifier),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(26.dp),
         color = color,
-        shadowElevation = if (onClick == null) 2.dp else 4.dp
+        border = if (color == BanshaoColors.Field) BorderStroke(1.dp, BanshaoColors.Line) else null
     ) {
         Column(Modifier.padding(padding), content = content)
     }
@@ -139,7 +147,7 @@ fun SectionHeader(title: String, trailing: String? = null, onTrailing: (() -> Un
         if (trailing != null) {
             Text(
                 trailing,
-                color = BanshaoColors.Terracotta,
+                color = BanshaoColors.Ink,
                 fontWeight = FontWeight.Bold,
                 modifier = (if (onTrailing == null) Modifier else Modifier.clickable(onClick = onTrailing))
                     .padding(6.dp)
@@ -159,8 +167,8 @@ fun ChoicePill(
         shape = RoundedCornerShape(50),
         color = when {
             !enabled -> BanshaoColors.SurfaceMuted.copy(alpha = 0.55f)
-            selected -> BanshaoColors.Terracotta
-            else -> BanshaoColors.Surface
+            selected -> BanshaoColors.Ink
+            else -> BanshaoColors.Plastic
         },
         modifier = Modifier.clickable(enabled = enabled, onClick = onClick)
     ) {
@@ -173,7 +181,7 @@ fun ChoicePill(
                 else -> BanshaoColors.Ink
             },
             fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold
         )
     }
 }
@@ -208,12 +216,17 @@ fun PrimaryAction(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(50.dp),
+        modifier = modifier.height(52.dp),
         enabled = enabled,
         shape = RoundedCornerShape(50),
-        colors = ButtonDefaults.buttonColors(containerColor = BanshaoColors.Terracotta)
+        colors = ButtonDefaults.buttonColors(
+            containerColor = BanshaoColors.Ink,
+            contentColor = Color.White,
+            disabledContainerColor = BanshaoColors.Line,
+            disabledContentColor = BanshaoColors.Mute
+        )
     ) {
-        Text(label, fontWeight = FontWeight.Bold)
+        Text(label, fontWeight = FontWeight.Bold, fontSize = 15.sp)
     }
 }
 
@@ -224,13 +237,26 @@ fun SecondaryAction(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
-    OutlinedButton(
+    Button(
         onClick = onClick,
-        modifier = modifier.height(46.dp),
+        modifier = modifier.height(48.dp),
         enabled = enabled,
-        shape = RoundedCornerShape(50)
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = BanshaoColors.Plastic,
+            contentColor = BanshaoColors.Ink,
+            disabledContainerColor = BanshaoColors.Plastic.copy(alpha = 0.6f),
+            disabledContentColor = BanshaoColors.Mute
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 0.dp,
+            pressedElevation = 0.dp,
+            focusedElevation = 0.dp,
+            hoveredElevation = 0.dp,
+            disabledElevation = 0.dp
+        )
     ) {
-        Text(label, fontWeight = FontWeight.SemiBold)
+        Text(label, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     }
 }
 
@@ -271,25 +297,18 @@ fun EmptyPaper(title: String, description: String, actionLabel: String? = null, 
 
 @Composable
 fun StatusBadge(status: String) {
-    val color = when (status) {
-        "signature", "success" -> BanshaoColors.Herb
-        "failed" -> BanshaoColors.Berry
-        "partial" -> Color(0xFF8A5A18)
-        "signature" -> BanshaoColors.Herb
-        "archived" -> BanshaoColors.InkMuted
-        else -> BanshaoColors.Terracotta
-    }
     val background = when (status) {
-        "signature", "success" -> Color(0xFFE8F0E2)
-        "failed" -> Color(0xFFF2E8EC)
-        "partial" -> Color(0xFFFFF0D8)
-        else -> BanshaoColors.TerracottaSoft
+        "signature", "success" -> BanshaoColors.Mint
+        "failed" -> BanshaoColors.Bubble
+        "partial" -> BanshaoColors.Lemon
+        "archived" -> BanshaoColors.Plastic
+        else -> BanshaoColors.Lilac
     }
     Surface(shape = RoundedCornerShape(50), color = background) {
         Text(
             top.yucol.banshao.data.statusLabel(status),
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            color = color,
+            color = if (status == "archived") BanshaoColors.Mute else BanshaoColors.Ink,
             fontWeight = FontWeight.Bold,
             fontSize = 12.sp
         )
@@ -302,7 +321,7 @@ fun Stars(value: Int, onChange: ((Int) -> Unit)? = null, size: Int = 26) {
         (1..5).forEach { star ->
             Text(
                 "★",
-                color = if (star <= value) BanshaoColors.Yolk else BanshaoColors.Line,
+                color = if (star <= value) BanshaoColors.Ink else BanshaoColors.Line,
                 fontSize = size.sp,
                 modifier = if (onChange == null) Modifier else Modifier.clickable { onChange(star) }.padding(3.dp)
             )
@@ -320,12 +339,12 @@ fun TastingStrip(tastings: List<TastingDto>) {
         modifier = Modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        tastings.forEach { tasting ->
-            Surface(shape = RoundedCornerShape(50), color = Color(0xFFFFF3DC)) {
+        tastings.forEachIndexed { index, tasting ->
+            Surface(shape = RoundedCornerShape(50), color = popColor(index + 1)) {
                 Text(
                     "${tasting.nickname} · ${tasting.score}★",
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    color = Color(0xFF765015),
+                    color = BanshaoColors.Ink,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 12.sp
                 )
@@ -340,14 +359,15 @@ fun RemoteImage(
     viewModel: BanshaoViewModel,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
-    placeholder: String = "🍲"
+    placeholder: String = "半",
+    backgroundColor: Color = BanshaoColors.Plastic
 ) {
     var bitmap by remember(path) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(path) {
         bitmap = if (path.isNullOrBlank()) null else viewModel.bitmap(path)
     }
     Box(
-        modifier = modifier.background(BanshaoColors.TerracottaSoft),
+        modifier = modifier.background(backgroundColor),
         contentAlignment = Alignment.Center
     ) {
         if (bitmap != null) {
@@ -358,7 +378,12 @@ fun RemoteImage(
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            Text(placeholder, fontSize = 28.sp)
+            Text(
+                placeholder,
+                color = BanshaoColors.Ink,
+                fontWeight = FontWeight.Black,
+                fontSize = 22.sp
+            )
         }
     }
 }
@@ -369,30 +394,43 @@ fun DishListCard(
     viewModel: BanshaoViewModel,
     onClick: () -> Unit
 ) {
+    val caseColor = popColor(dish.name.hashCode())
     PaperCard(modifier = Modifier.fillMaxWidth(), onClick = onClick, padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RemoteImage(
-                path = dish.coverUrl,
-                viewModel = viewModel,
-                modifier = Modifier.size(62.dp).background(BanshaoColors.TerracottaSoft, RoundedCornerShape(18.dp))
-            )
+            Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(caseColor),
+                contentAlignment = Alignment.Center
+            ) {
+                RemoteImage(
+                    path = dish.coverUrl,
+                    viewModel = viewModel,
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(BanshaoColors.Field),
+                    backgroundColor = BanshaoColors.Field
+                )
+            }
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         dish.name,
                         modifier = Modifier.weight(1f),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 18.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     dish.currentVersion?.let {
                         Text(
                             "v${it.versionNo}",
-                            fontFamily = FontFamily.Monospace,
-                            color = BanshaoColors.InkMuted,
-                            fontWeight = FontWeight.Bold
+                            color = BanshaoColors.Ink,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 13.sp
                         )
                     }
                 }

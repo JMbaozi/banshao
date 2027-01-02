@@ -32,9 +32,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,6 +44,7 @@ import top.yucol.banshao.data.TastingInputDto
 import top.yucol.banshao.data.VersionDto
 import top.yucol.banshao.data.equipmentLabel
 import top.yucol.banshao.designsystem.BanshaoColors
+import top.yucol.banshao.designsystem.popColor
 
 @Composable
 fun DishDetailScreen(
@@ -112,65 +112,79 @@ fun DishDetailScreen(
         if (dish.status == "archived") {
             PaperCard(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 12.dp),
-                color = BanshaoColors.SurfaceMuted,
+                color = BanshaoColors.Plastic,
                 padding = 14.dp
             ) {
-                Text("这道菜现在收在归档里，不参与普通菜单和今晚推荐。", color = BanshaoColors.InkMuted)
+                Text("这道菜现在收在归档里，不参与普通菜单和今晚推荐。", color = BanshaoColors.Mute)
             }
         }
 
         PaperCard(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp),
-            padding = 0.dp
+            color = BanshaoColors.Sky,
+            padding = 18.dp
         ) {
-            RemoteImage(
-                path = dish.coverUrl,
-                viewModel = viewModel,
-                modifier = Modifier.fillMaxWidth().height(230.dp)
-            )
-            Column(Modifier.padding(18.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    StatusBadge(dish.status)
-                    Spacer(Modifier.width(8.dp))
-                    Text("${dish.versions.size} 个版本", color = BanshaoColors.InkMuted, fontSize = 12.sp)
-                    if (dish.cookCount > 0) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        StatusBadge(dish.status)
+                        Spacer(Modifier.width(8.dp))
                         Text(
-                            " · 做过 ${dish.cookCount} 次",
-                            color = BanshaoColors.InkMuted,
+                            "${dish.versions.size} 个版本",
+                            color = BanshaoColors.Ink.copy(alpha = 0.68f),
                             fontSize = 12.sp
+                        )
+                        if (dish.cookCount > 0) {
+                            Text(
+                                " · 做过 ${dish.cookCount} 次",
+                                color = BanshaoColors.Ink.copy(alpha = 0.68f),
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                    if (dish.tags.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            dish.tags.forEach { tag ->
+                                Text("#$tag", color = BanshaoColors.Ink.copy(alpha = 0.62f), fontSize = 12.sp)
+                            }
+                        }
+                    }
+                    if (dish.currentVersion != null) {
+                        Text(
+                            "当前是 v${dish.currentVersion.versionNo} · ${top.yucol.banshao.data.statusLabel(dish.currentVersion.outcome)}",
+                            modifier = Modifier.padding(top = 12.dp),
+                            fontWeight = FontWeight.Black,
+                            color = BanshaoColors.Ink
+                        )
+                        Text(
+                            dish.currentVersion.changeSummary,
+                            modifier = Modifier.padding(top = 4.dp),
+                            color = BanshaoColors.Ink.copy(alpha = 0.7f),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    } else {
+                        Text(
+                            "这道菜还在脑子里，先记下想复刻的样子。",
+                            modifier = Modifier.padding(top = 12.dp),
+                            color = BanshaoColors.Ink.copy(alpha = 0.7f)
                         )
                     }
                 }
-                if (dish.tags.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        dish.tags.forEach { tag ->
-                            Text("#$tag", color = BanshaoColors.InkMuted, fontSize = 12.sp)
-                        }
-                    }
-                }
-                if (dish.currentVersion != null) {
-                    Text(
-                        "当前是 v${dish.currentVersion.versionNo} · ${top.yucol.banshao.data.statusLabel(dish.currentVersion.outcome)}",
-                        modifier = Modifier.padding(top = 12.dp),
-                        fontWeight = FontWeight.Bold,
-                        color = BanshaoColors.Terracotta
-                    )
-                    Text(
-                        dish.currentVersion.changeSummary,
-                        modifier = Modifier.padding(top = 4.dp),
-                        color = BanshaoColors.InkMuted,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                } else {
-                    Text(
-                        "这道菜还在脑子里，先记下想复刻的样子。",
-                        modifier = Modifier.padding(top = 12.dp),
-                        color = BanshaoColors.InkMuted
-                    )
-                }
+                PopWatch(
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .width(86.dp)
+                        .height(148.dp),
+                    strapColor = BanshaoColors.Bubble,
+                    caseColor = BanshaoColors.Lemon,
+                    dialColor = BanshaoColors.Field,
+                    handAngle = -42f,
+                    dialText = dish.currentVersion?.versionNo?.let { "v$it" },
+                    dialCaption = dish.currentVersion?.let { "当前" }
+                )
             }
         }
 
@@ -207,7 +221,7 @@ fun DishDetailScreen(
                     if (selected.id != dish.currentVersion?.id && dish.status != "archived") {
                         PaperCard(
                             Modifier.fillMaxWidth().padding(top = 12.dp),
-                            color = Color(0xFFFFF8E8),
+                            color = BanshaoColors.Lemon,
                             padding = 14.dp
                         ) {
                             Text("正在翻看历史版本 v${selected.versionNo}，当前版本没有被改动。")
@@ -240,7 +254,7 @@ fun DishDetailScreen(
                             modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                             placeholder = { Text("这次的小备注（可不填）") },
                             minLines = 2,
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(18.dp)
                         )
                         PrimaryAction(
                             if (state.busy) "正在记录…" else "我做好了",
@@ -303,11 +317,10 @@ private fun VersionContent(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "v${version.versionNo}",
-                        color = Color.White,
+                        color = BanshaoColors.Field,
                         modifier = Modifier
                             .background(BanshaoColors.Ink, RoundedCornerShape(50))
                             .padding(horizontal = 11.dp, vertical = 5.dp),
-                        fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold
                     )
                     if (!version.versionTitle.isNullOrBlank()) {
@@ -323,7 +336,7 @@ private fun VersionContent(
                 Text(
                     "这一次改了什么",
                     modifier = Modifier.padding(top = 16.dp),
-                    color = BanshaoColors.Terracotta,
+                    color = BanshaoColors.Mute,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp
                 )
@@ -344,7 +357,7 @@ private fun VersionContent(
                     Text(
                         "下次想改\n$it",
                         modifier = Modifier.padding(top = 10.dp),
-                        color = Color(0xFF725121),
+                        color = BanshaoColors.Ink.copy(alpha = 0.68f),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -368,7 +381,7 @@ private fun VersionContent(
                                     }
                                 }
                             } ?: Modifier,
-                            color = BanshaoColors.Terracotta,
+                            color = BanshaoColors.Ink,
                             fontSize = 12.sp
                         )
                     }
@@ -378,7 +391,11 @@ private fun VersionContent(
                 RemoteImage(
                     media.url.ifBlank { "/api/v1/media/${media.id}?variant=full" },
                     viewModel,
-                    Modifier.fillMaxWidth().height(250.dp).padding(top = 2.dp)
+                    Modifier
+                        .padding(horizontal = 18.dp, vertical = 16.dp)
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .clip(RoundedCornerShape(20.dp))
                 )
             }
         }
@@ -398,8 +415,8 @@ private fun VersionContent(
                         )
                         Text(
                             listOfNotNull(ingredient.amount, ingredient.unit).joinToString(" ").ifBlank { "适量" },
-                            color = BanshaoColors.InkMuted,
-                            fontFamily = FontFamily.Monospace
+                            color = BanshaoColors.Ink,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -419,11 +436,11 @@ private fun VersionContent(
                 Text("步骤", style = MaterialTheme.typography.titleLarge)
                 version.steps.forEachIndexed { index, step ->
                     Row(Modifier.padding(top = 13.dp)) {
-                        Surface(shape = CircleShape, color = BanshaoColors.TerracottaSoft) {
+                        Surface(shape = CircleShape, color = popColor(index)) {
                             Text(
                                 "${index + 1}",
                                 modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
-                                color = BanshaoColors.Terracotta,
+                                color = BanshaoColors.Ink,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -436,7 +453,7 @@ private fun VersionContent(
                                 Text(
                                     "小提示：$it",
                                     modifier = Modifier.padding(top = 4.dp),
-                                    color = Color(0xFF725121),
+                                    color = BanshaoColors.Mute,
                                     fontSize = 12.sp
                                 )
                             }
@@ -483,7 +500,7 @@ private fun TastingCard(tasting: TastingDto) {
                 tasting.nickname + if (tasting.isMe) "（我）" else "",
                 fontWeight = FontWeight.Bold
             )
-            Text("${tasting.score} ★", color = Color(0xFF8A4F0F), fontWeight = FontWeight.Bold)
+            Text("${tasting.score} ★", color = BanshaoColors.Ink, fontWeight = FontWeight.Black)
         }
         Text(
             tasting.note ?: "没写备注，分数就是态度。",
@@ -520,7 +537,7 @@ private fun TastingEditor(
     Column(
         Modifier
             .fillMaxWidth()
-            .background(Color(0xFFFFF7E8), RoundedCornerShape(18.dp))
+            .background(BanshaoColors.Plastic, RoundedCornerShape(18.dp))
             .padding(14.dp)
     ) {
         Text("我这一票", fontWeight = FontWeight.Bold)
@@ -549,7 +566,7 @@ private fun TastingEditor(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             placeholder = { Text("哪里刚好，哪里还差一点？（可不填）") },
             minLines = 2,
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(18.dp)
         )
         error?.let {
             Text(it, color = BanshaoColors.Danger, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))

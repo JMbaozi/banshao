@@ -98,7 +98,6 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.backdrop)
     implementation(libs.okhttp)
     debugImplementation(libs.okhttp.logging)
     implementation(libs.kotlinx.serialization.json)

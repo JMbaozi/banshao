@@ -1,5 +1,6 @@
 package top.yucol.banshao.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,24 +9,23 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,11 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import top.yucol.banshao.designsystem.BanshaoColors
-import top.yucol.banshao.designsystem.GlassMode
-import top.yucol.banshao.designsystem.GlassSurface
 
 @Composable
 fun AuthScreen(
@@ -54,16 +50,12 @@ fun AuthScreen(
     var nickname by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
-    val backdrop = rememberLayerBackdrop()
 
-    Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .layerBackdrop(backdrop)
-        ) {
-            BanshaoPaperBackdrop(Modifier.fillMaxSize())
-        }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(BanshaoColors.Field)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -72,22 +64,27 @@ fun AuthScreen(
                 .padding(horizontal = 20.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = "半勺",
-                color = BanshaoColors.Terracotta,
-                style = MaterialTheme.typography.displaySmall
-            )
-            Text(
-                text = "生活没有标准配方",
-                modifier = Modifier.padding(top = 2.dp),
-                color = BanshaoColors.InkMuted,
-                style = MaterialTheme.typography.titleMedium
-            )
-            Spacer(Modifier.height(28.dp))
-            GlassSurface(
-                backdrop = backdrop,
-                mode = GlassMode.Full,
-                cornerRadius = 30.dp,
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BanshaoMark(Modifier.size(70.dp))
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text(
+                        text = "半勺",
+                        color = BanshaoColors.Ink,
+                        style = MaterialTheme.typography.displaySmall
+                    )
+                    Text(
+                        text = "生活没有标准配方",
+                        modifier = Modifier.padding(top = 2.dp),
+                        color = BanshaoColors.Mute,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+            Spacer(Modifier.size(28.dp))
+            Surface(
+                shape = RoundedCornerShape(26.dp),
+                color = BanshaoColors.Plastic,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(22.dp)) {
@@ -98,8 +95,8 @@ fun AuthScreen(
                     )
                     Text(
                         text = if (registering) "先记下一道菜，就是开始。" else "登录后继续记录下一勺调整。",
-                        modifier = Modifier.padding(top = 5.dp, bottom = 18.dp),
-                        color = BanshaoColors.InkMuted,
+                        modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
+                        color = BanshaoColors.Mute,
                         style = MaterialTheme.typography.bodyMedium
                     )
                     if (registering) {
@@ -109,9 +106,10 @@ fun AuthScreen(
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("怎么称呼你") },
                             singleLine = true,
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(18.dp),
+                            colors = popFieldColors()
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.size(10.dp))
                     }
                     OutlinedTextField(
                         value = email,
@@ -123,9 +121,10 @@ fun AuthScreen(
                             keyboardType = KeyboardType.Email,
                             imeAction = ImeAction.Next
                         ),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(18.dp),
+                        colors = popFieldColors()
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.size(10.dp))
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it.take(128) },
@@ -145,7 +144,8 @@ fun AuthScreen(
                                 }
                             }
                         ),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(18.dp),
+                        colors = popFieldColors()
                     )
                     if (errorMessage != null) {
                         Surface(
@@ -153,42 +153,34 @@ fun AuthScreen(
                                 .fillMaxWidth()
                                 .padding(top = 12.dp)
                                 .clickable(onClick = onClearError),
-                            color = ColorTokens.ErrorSoft,
-                            shape = RoundedCornerShape(12.dp)
+                            color = BanshaoColors.Bubble,
+                            shape = RoundedCornerShape(16.dp)
                         ) {
                             Text(
                                 text = errorMessage,
                                 modifier = Modifier.padding(12.dp),
-                                color = BanshaoColors.Danger,
-                                style = MaterialTheme.typography.bodyMedium
+                                color = BanshaoColors.Ink,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
-                    Button(
+                    PrimaryAction(
+                        label = when {
+                            busy -> "请稍候…"
+                            registering -> "创建账号"
+                            else -> "登录"
+                        },
                         onClick = {
                             if (registering) onRegister(email, password, nickname)
                             else onLogin(email, password)
                         },
-                        enabled = !busy && email.isNotBlank() && password.isNotBlank() &&
-                            (!registering || nickname.isNotBlank()),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 18.dp)
-                            .height(52.dp),
-                        shape = RoundedCornerShape(50),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = BanshaoColors.Terracotta
-                        )
-                    ) {
-                        Text(
-                            text = when {
-                                busy -> "请稍候…"
-                                registering -> "创建账号"
-                                else -> "登录"
-                            },
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                            .padding(top = 18.dp),
+                        enabled = !busy && email.isNotBlank() && password.isNotBlank() &&
+                            (!registering || nickname.isNotBlank())
+                    )
                     Text(
                         text = if (registering) "已经有账号？直接登录" else "还没有账号？先开一间厨房",
                         modifier = Modifier
@@ -198,8 +190,8 @@ fun AuthScreen(
                                 onClearError()
                             }
                             .padding(top = 18.dp, bottom = 4.dp),
-                        color = BanshaoColors.TerracottaDark,
-                        fontWeight = FontWeight.SemiBold,
+                        color = BanshaoColors.Ink,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
                 }
@@ -220,52 +212,56 @@ fun OnboardingScreen(
     var joining by rememberSaveable { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("我们的厨房") }
     var invite by rememberSaveable { mutableStateOf("") }
-    val backdrop = rememberLayerBackdrop()
-    Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .layerBackdrop(backdrop)
-        ) {
-            BanshaoPaperBackdrop(Modifier.fillMaxSize())
-        }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(BanshaoColors.Field)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 32.dp),
+                .padding(horizontal = 20.dp, vertical = 28.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Text("最后一小步", color = BanshaoColors.Terracotta, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BanshaoMark(Modifier.size(46.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = "最后一小步",
+                    color = BanshaoColors.Mute,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
             Text(
                 text = "$nickname，把菜单放进两个人的空间",
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = 16.dp),
                 style = MaterialTheme.typography.headlineMedium
             )
             Text(
                 text = "一个人也能先用，另一个席位可以留给 TA。",
                 modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
-                color = BanshaoColors.InkMuted
+                color = BanshaoColors.Mute
             )
-            GlassSurface(
-                backdrop = backdrop,
-                mode = GlassMode.Full,
-                cornerRadius = 28.dp,
+            Surface(
+                shape = RoundedCornerShape(26.dp),
+                color = BanshaoColors.Plastic,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(20.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        ModePill("新建厨房", selected = !joining) {
+                        ChoicePill("新建厨房", selected = !joining, onClick = {
                             joining = false
                             onClearError()
-                        }
-                        ModePill("用邀请加入", selected = joining) {
+                        })
+                        ChoicePill("用邀请加入", selected = joining, onClick = {
                             joining = true
                             onClearError()
-                        }
+                        })
                     }
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.size(18.dp))
                     if (joining) {
                         OutlinedTextField(
                             value = invite,
@@ -273,7 +269,8 @@ fun OnboardingScreen(
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("邀请码或邀请链接") },
                             minLines = 2,
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(18.dp),
+                            colors = popFieldColors()
                         )
                     } else {
                         OutlinedTextField(
@@ -282,7 +279,8 @@ fun OnboardingScreen(
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("我们的空间叫什么") },
                             singleLine = true,
-                            shape = RoundedCornerShape(14.dp)
+                            shape = RoundedCornerShape(18.dp),
+                            colors = popFieldColors()
                         )
                     }
                     if (errorMessage != null) {
@@ -291,26 +289,18 @@ fun OnboardingScreen(
                             modifier = Modifier
                                 .padding(top = 12.dp)
                                 .clickable(onClick = onClearError),
-                            color = BanshaoColors.Danger
+                            color = BanshaoColors.SecondHand,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
-                    Button(
+                    PrimaryAction(
+                        label = if (busy) "请稍候…" else if (joining) "加入这间厨房" else "开火，开始记菜",
                         onClick = { if (joining) onJoin(invite) else onCreate(name) },
-                        enabled = !busy && if (joining) invite.isNotBlank() else name.isNotBlank(),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 18.dp)
-                            .height(52.dp),
-                        shape = RoundedCornerShape(50),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = BanshaoColors.Terracotta
-                        )
-                    ) {
-                        Text(
-                            if (busy) "请稍候…" else if (joining) "加入这间厨房" else "开火，开始记菜",
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                            .padding(top = 18.dp),
+                        enabled = !busy && if (joining) invite.isNotBlank() else name.isNotBlank()
+                    )
                 }
             }
         }
@@ -318,21 +308,14 @@ fun OnboardingScreen(
 }
 
 @Composable
-private fun ModePill(label: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = if (selected) BanshaoColors.Terracotta else BanshaoColors.Surface,
-        modifier = Modifier.clickable(enabled = !selected, onClick = onClick)
-    ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            color = if (selected) androidx.compose.ui.graphics.Color.White else BanshaoColors.Ink,
-            fontWeight = FontWeight.SemiBold
-        )
-    }
-}
-
-private object ColorTokens {
-    val ErrorSoft = androidx.compose.ui.graphics.Color(0xFFFFF1EE)
-}
+private fun popFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = BanshaoColors.Ink,
+    unfocusedTextColor = BanshaoColors.Ink,
+    focusedContainerColor = BanshaoColors.Field,
+    unfocusedContainerColor = BanshaoColors.Field,
+    focusedBorderColor = BanshaoColors.Ink,
+    unfocusedBorderColor = BanshaoColors.Line,
+    focusedLabelColor = BanshaoColors.Ink,
+    unfocusedLabelColor = BanshaoColors.Mute,
+    cursorColor = BanshaoColors.SecondHand
+)

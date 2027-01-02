@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -31,9 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -66,8 +65,8 @@ fun SettingsScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
         Spacer(Modifier.height(14.dp))
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            color = BanshaoColors.SurfaceMuted
+            shape = RoundedCornerShape(50),
+            color = BanshaoColors.Plastic
         ) {
             Row(Modifier.padding(4.dp)) {
                 SettingsTab("空间与成员", tab == "space", Modifier.weight(1f)) {
@@ -92,15 +91,14 @@ fun SettingsScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
 private fun SettingsTab(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Surface(
         modifier = modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
-        color = if (selected) BanshaoColors.Surface else Color.Transparent,
-        shadowElevation = if (selected) 1.dp else 0.dp
+        shape = RoundedCornerShape(50),
+        color = if (selected) BanshaoColors.Ink else BanshaoColors.Plastic
     ) {
         Text(
             label,
-            modifier = Modifier.padding(vertical = 11.dp),
-            color = if (selected) BanshaoColors.Terracotta else BanshaoColors.InkMuted,
-            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(vertical = 10.dp),
+            color = if (selected) BanshaoColors.Field else BanshaoColors.Ink,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
@@ -300,7 +298,7 @@ private fun SpaceSettingsContent(state: BanshaoUiState, viewModel: BanshaoViewMo
                     Text(member.email, color = BanshaoColors.InkMuted, fontSize = 12.sp)
                     Text(
                         if (member.role == "owner") "厨房创建者" else "一起做饭的人",
-                        color = BanshaoColors.Terracotta,
+                        color = BanshaoColors.Mute,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(top = 3.dp)
                     )
@@ -352,7 +350,6 @@ private fun SpaceSettingsContent(state: BanshaoUiState, viewModel: BanshaoViewMo
                                 .padding(top = 10.dp)
                                 .background(BanshaoColors.SurfaceMuted, RoundedCornerShape(12.dp))
                                 .padding(12.dp),
-                            fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp
                         )
                         Text(
@@ -415,7 +412,7 @@ private fun SpaceSettingsContent(state: BanshaoUiState, viewModel: BanshaoViewMo
             label = { Text("新空间名字") },
             placeholder = { Text("例如：周末小灶") },
             singleLine = true,
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(18.dp)
         )
         SecondaryAction(
             "创建并进入",
@@ -433,7 +430,7 @@ private fun SpaceSettingsContent(state: BanshaoUiState, viewModel: BanshaoViewMo
             label = { Text("邀请码或邀请链接") },
             placeholder = { Text("粘贴对方发来的链接") },
             minLines = 2,
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(18.dp)
         )
         SecondaryAction(
             "接受邀请并加入",
@@ -485,7 +482,7 @@ private fun SpaceInformationCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(Modifier.weight(1f)) {
-                Text("在我们的菜单上", color = BanshaoColors.Terracotta, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("在我们的菜单上", color = BanshaoColors.Mute, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text(detail.name, style = MaterialTheme.typography.headlineMedium)
                 Text("创建于 ${displayDate(detail.createdAt)}", color = BanshaoColors.InkMuted, fontSize = 12.sp)
             }
@@ -504,7 +501,7 @@ private fun SpaceInformationCard(
                     onValueChange = onRenameChange,
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(18.dp)
                 )
                 PrimaryAction(
                     "保存",
@@ -535,7 +532,7 @@ private fun DeleteSpaceDialog(
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                     label = { Text("输入「${detail.name}」确认") },
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(18.dp)
                 )
             }
         },
@@ -560,16 +557,34 @@ private fun AccountSettingsContent(state: BanshaoUiState, viewModel: BanshaoView
         if (state.user?.nickname != null) nickname = state.user.nickname
     }
 
-    PaperCard(Modifier.fillMaxWidth()) {
-        Text("这一半", color = BanshaoColors.InkMuted, fontSize = 12.sp)
-        Text(state.user?.nickname.orEmpty(), style = MaterialTheme.typography.headlineMedium)
-        Text(state.user?.email.orEmpty(), color = BanshaoColors.InkMuted)
-        PrimaryAction(
-            if (state.busy) "正在退出…" else "退出当前账号",
-            viewModel::logout,
-            Modifier.fillMaxWidth().padding(top = 16.dp),
-            enabled = !state.busy
-        )
+    PaperCard(Modifier.fillMaxWidth(), color = BanshaoColors.Lemon) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("这一半", color = BanshaoColors.Ink.copy(alpha = 0.65f), fontSize = 12.sp)
+                Text(state.user?.nickname.orEmpty(), style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    state.user?.email.orEmpty(),
+                    modifier = Modifier.padding(top = 2.dp),
+                    color = BanshaoColors.Ink.copy(alpha = 0.68f)
+                )
+                SecondaryAction(
+                    if (state.busy) "正在退出…" else "退出当前账号",
+                    viewModel::logout,
+                    Modifier.fillMaxWidth().padding(top = 14.dp),
+                    enabled = !state.busy
+                )
+            }
+            PopWatch(
+                modifier = Modifier
+                    .padding(start = 10.dp)
+                    .width(82.dp)
+                    .height(146.dp),
+                strapColor = BanshaoColors.Sky,
+                caseColor = BanshaoColors.Bubble,
+                dialColor = BanshaoColors.Field,
+                handAngle = 28f
+            )
+        }
     }
     Spacer(Modifier.height(14.dp))
     PaperCard(Modifier.fillMaxWidth()) {
@@ -585,7 +600,7 @@ private fun AccountSettingsContent(state: BanshaoUiState, viewModel: BanshaoView
             onValueChange = { nickname = it.take(24) },
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
             singleLine = true,
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(18.dp)
         )
         SecondaryAction(
             "保存昵称",
@@ -604,7 +619,7 @@ private fun AccountSettingsContent(state: BanshaoUiState, viewModel: BanshaoView
             label = { Text("当前密码") },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(18.dp)
         )
         OutlinedTextField(
             value = newPassword,
@@ -613,7 +628,7 @@ private fun AccountSettingsContent(state: BanshaoUiState, viewModel: BanshaoView
             label = { Text("新密码（至少 8 位）") },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(18.dp)
         )
         passwordError?.let {
             Text(it, color = BanshaoColors.Danger, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))

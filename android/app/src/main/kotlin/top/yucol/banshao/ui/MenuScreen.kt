@@ -23,8 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -88,7 +86,7 @@ fun MenuScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                     placeholder = { Text("搜菜名、标签、来源或食材…") },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(18.dp)
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -97,7 +95,7 @@ fun MenuScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
                 ) {
                     Text(
                         "筛选与排序",
-                        color = BanshaoColors.Terracotta,
+                        color = BanshaoColors.Ink,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .clickable { showFilters = !showFilters }
@@ -141,6 +139,7 @@ fun MenuScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
                     PaperCard(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                         onClick = { viewModel.openDish(item.dishId, item.id) },
+                        color = BanshaoColors.Bubble,
                         padding = 0.dp
                     ) {
                         RemoteImage(
@@ -156,21 +155,20 @@ fun MenuScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
                                 Text(item.dishName, style = MaterialTheme.typography.titleLarge)
                                 Text(
                                     "v${item.versionNo} · 翻车",
-                                    color = BanshaoColors.Berry,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold
+                                    color = BanshaoColors.Ink,
+                                    fontWeight = FontWeight.Black
                                 )
                             }
                             Text(
                                 "复盘：${item.resultNote ?: "还没写原因，下次做之前补一句。"}",
                                 modifier = Modifier.padding(top = 10.dp),
-                                color = BanshaoColors.Berry,
+                                color = BanshaoColors.Ink,
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             Text(
                                 item.changeSummary,
                                 modifier = Modifier.padding(top = 7.dp),
-                                color = BanshaoColors.InkMuted,
+                                color = BanshaoColors.Ink.copy(alpha = 0.68f),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             TastingStrip(item.tastings)
@@ -195,11 +193,29 @@ fun MenuScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
             )
         } else {
             Row(
-                Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
             ) {
-                Text("找到 ${state.menuTotal} 道菜", color = BanshaoColors.InkMuted, fontSize = 13.sp)
-                Text("评分始终分开显示", color = BanshaoColors.InkMuted, fontSize = 13.sp)
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        state.menuTotal.toString(),
+                        style = MaterialTheme.typography.displaySmall,
+                        color = BanshaoColors.Ink
+                    )
+                    Text(
+                        " 道菜",
+                        modifier = Modifier.padding(bottom = 6.dp),
+                        color = BanshaoColors.Mute,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Text(
+                    "评分始终分开显示",
+                    modifier = Modifier.padding(bottom = 6.dp),
+                    color = BanshaoColors.Mute,
+                    fontSize = 12.sp
+                )
             }
             state.dishes.forEach { dish ->
                 DishListCard(dish, viewModel) { viewModel.openDish(dish.id) }

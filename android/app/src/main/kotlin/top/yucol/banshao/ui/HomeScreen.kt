@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -22,8 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,9 +47,12 @@ fun HomeScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text("半勺", style = MaterialTheme.typography.headlineMedium, color = BanshaoColors.Terracotta)
-                Text("生活没有标准配方", color = BanshaoColors.InkMuted, fontSize = 12.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BanshaoMark(Modifier.size(44.dp))
+                Column(Modifier.padding(start = 10.dp)) {
+                    Text("半勺", style = MaterialTheme.typography.titleLarge, color = BanshaoColors.Ink)
+                    Text("生活没有标准配方", color = BanshaoColors.Mute, fontSize = 11.sp)
+                }
             }
             Column(horizontalAlignment = Alignment.End) {
                 SecondaryAction(
@@ -62,9 +65,9 @@ fun HomeScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
                         .padding(top = 4.dp)
                         .clickable(enabled = !state.overviewLoading, onClick = viewModel::refresh)
                         .padding(4.dp),
-                    color = BanshaoColors.Terracotta,
+                    color = BanshaoColors.Ink,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.Bold
                 )
                 DropdownMenu(expanded = spaceMenuOpen, onDismissRequest = { spaceMenuOpen = false }) {
                     state.spaces.forEach { space ->
@@ -82,7 +85,7 @@ fun HomeScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("管理和加入空间…", color = BanshaoColors.Terracotta) },
+                        text = { Text("管理和加入空间…", color = BanshaoColors.Ink, fontWeight = FontWeight.Bold) },
                         onClick = {
                             spaceMenuOpen = false
                             viewModel.navigate(AppTab.Settings)
@@ -101,25 +104,25 @@ fun HomeScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
         Text(
             "菜单不是收藏夹，是帮你们决定下一顿的小纸条。",
             modifier = Modifier.padding(top = 7.dp),
-            color = BanshaoColors.InkMuted
+            color = BanshaoColors.Mute
         )
 
         if (overview != null && overview.space.memberCount < 2) {
             PaperCard(
                 modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
-                color = Color(0xFFFFF6E2),
+                color = BanshaoColors.Lemon,
                 padding = 15.dp
             ) {
-                Text("另一个席位还空着", fontWeight = FontWeight.Bold, color = Color(0xFF7A541D))
+                Text("另一个席位还空着", fontWeight = FontWeight.ExtraBold, color = BanshaoColors.Ink)
                 Text(
                     "发一枚邀请，让 TA 也来改半勺糖。",
                     modifier = Modifier.padding(top = 3.dp),
-                    color = BanshaoColors.InkMuted,
+                    color = BanshaoColors.Ink.copy(alpha = 0.66f),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
                     "去邀请  →",
-                    color = BanshaoColors.Terracotta,
+                    color = BanshaoColors.Ink,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .padding(top = 10.dp)
@@ -132,28 +135,52 @@ fun HomeScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
         Spacer(Modifier.height(20.dp))
         PaperCard(
             modifier = Modifier.fillMaxWidth(),
-            color = BanshaoColors.Terracotta,
+            color = BanshaoColors.Lemon,
             onClick = viewModel::openTonight
         ) {
-            Text("今 晚 决 策", color = BanshaoColors.Yolk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "让菜单替你们\n做个决定。",
-                modifier = Modifier.padding(top = 14.dp),
-                style = MaterialTheme.typography.displaySmall,
-                color = Color.White
-            )
-            Text(
-                "按设备和时间筛一筛，从当前版本里端出今晚这一道。",
-                modifier = Modifier.padding(top = 8.dp),
-                color = Color.White.copy(alpha = 0.84f),
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                "帮我们选一道  →",
-                modifier = Modifier.padding(top = 18.dp),
-                color = Color(0xFFFFF3D8),
-                fontWeight = FontWeight.Bold
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "今 晚 决 策",
+                        color = BanshaoColors.Ink,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.sp
+                    )
+                    Text(
+                        "让菜单替你们\n做个决定。",
+                        modifier = Modifier.padding(top = 10.dp),
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = 32.sp,
+                            lineHeight = 36.sp,
+                            letterSpacing = (-0.5).sp
+                        ),
+                        color = BanshaoColors.Ink
+                    )
+                    Text(
+                        "按设备和时间筛一筛，从当前版本里端出今晚这一道。",
+                        modifier = Modifier.padding(top = 8.dp),
+                        color = BanshaoColors.Ink.copy(alpha = 0.68f),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        "帮我们选一道  →",
+                        modifier = Modifier.padding(top = 16.dp),
+                        color = BanshaoColors.Ink,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+                PopWatch(
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .width(92.dp)
+                        .height(164.dp),
+                    strapColor = BanshaoColors.Bubble,
+                    caseColor = BanshaoColors.Sky,
+                    dialColor = BanshaoColors.Field,
+                    handAngle = -52f
+                )
+            }
         }
 
         Spacer(Modifier.height(20.dp))
@@ -166,12 +193,16 @@ fun HomeScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
             QuickLink(
                 title = "记一笔",
                 note = "留下这半勺调整",
+                accent = BanshaoColors.Sky,
+                glyph = "+",
                 modifier = Modifier.weight(1f),
                 onClick = { viewModel.navigate(AppTab.Create) }
             )
             QuickLink(
                 title = "待复刻",
                 note = "${overview?.wantToRemake?.size ?: 0} 道惦记着",
+                accent = BanshaoColors.Bubble,
+                glyph = "↻",
                 modifier = Modifier.weight(1f),
                 onClick = {
                     viewModel.setMenuStatus("remake")
@@ -226,8 +257,9 @@ fun HomeScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
                             Text(log.dishName, fontWeight = FontWeight.Bold)
                             Text(
                                 "v${log.versionNo}",
-                                fontFamily = FontFamily.Monospace,
-                                color = BanshaoColors.InkMuted
+                                color = BanshaoColors.Ink,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 13.sp
                             )
                         }
                         Text(
@@ -287,16 +319,39 @@ private fun CountsPanel(counts: CountsDto) {
 @Composable
 private fun CountCell(value: Int, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value.toString(), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 24.sp)
-        Text(label, color = BanshaoColors.InkMuted, fontSize = 11.sp)
+        Text(
+            value.toString(),
+            style = MaterialTheme.typography.headlineMedium,
+            color = BanshaoColors.Ink
+        )
+        Text(label, color = BanshaoColors.Mute, fontSize = 11.sp)
     }
 }
 
 @Composable
-private fun QuickLink(title: String, note: String, modifier: Modifier, onClick: () -> Unit) {
+private fun QuickLink(
+    title: String,
+    note: String,
+    accent: androidx.compose.ui.graphics.Color,
+    glyph: String,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
     PaperCard(modifier = modifier, onClick = onClick, padding = 14.dp) {
-        Text(title, fontWeight = FontWeight.Bold)
-        Text(note, color = BanshaoColors.InkMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PopMiniCase(color = accent, modifier = Modifier.size(38.dp)) {
+                Text(
+                    glyph,
+                    color = BanshaoColors.Ink,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 20.sp
+                )
+            }
+            Column(Modifier.padding(start = 9.dp)) {
+                Text(title, fontWeight = FontWeight.ExtraBold)
+                Text(note, color = BanshaoColors.Mute, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 package top.yucol.banshao.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -24,13 +28,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yucol.banshao.data.EquipmentOptions
 import top.yucol.banshao.designsystem.BanshaoColors
+import top.yucol.banshao.designsystem.popColor
 
 @Composable
 fun TonightScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
@@ -133,54 +138,102 @@ fun TonightScreen(state: BanshaoUiState, viewModel: BanshaoViewModel) {
             }
             Spacer(Modifier.height(10.dp))
             items.forEachIndexed { index, item ->
-                PaperCard(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                    padding = 0.dp,
-                    color = if (index == 0) Color(0xFFFFFCF4) else BanshaoColors.Surface
-                ) {
-                    RemoteImage(
-                        item.dish.coverUrl,
-                        viewModel,
-                        Modifier.fillMaxWidth().height(190.dp)
-                    )
-                    Column(Modifier.padding(17.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            StatusBadge(item.dish.status)
-                            Text(
-                                "v${item.versionNo} · ${top.yucol.banshao.data.statusLabel(item.outcome)}",
-                                color = BanshaoColors.InkMuted,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        if (index == 0) {
-                            Text(
-                                "今晚优先考虑",
-                                modifier = Modifier.padding(top = 10.dp),
-                                color = Color(0xFF765015),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp
+                if (index == 0) {
+                    PaperCard(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                        color = BanshaoColors.Lemon,
+                        padding = 18.dp
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                StatusBadge(item.dish.status)
+                                Text(
+                                    "今晚优先考虑",
+                                    modifier = Modifier.padding(top = 10.dp),
+                                    color = BanshaoColors.Ink.copy(alpha = 0.68f),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 12.sp
+                                )
+                                Text(
+                                    item.dish.name,
+                                    modifier = Modifier.padding(top = 3.dp),
+                                    style = MaterialTheme.typography.headlineMedium
+                                )
+                                Text(
+                                    item.reason,
+                                    modifier = Modifier.padding(top = 5.dp),
+                                    color = BanshaoColors.Ink.copy(alpha = 0.68f),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                            PopWatch(
+                                modifier = Modifier
+                                    .padding(start = 8.dp)
+                                    .width(78.dp)
+                                    .height(138.dp),
+                                strapColor = BanshaoColors.Sky,
+                                caseColor = BanshaoColors.Bubble,
+                                dialColor = BanshaoColors.Field,
+                                handAngle = -56f
                             )
                         }
                         Text(
-                            item.dish.name,
-                            modifier = Modifier.padding(top = 5.dp),
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-                        Text(
-                            item.reason,
+                            "v${item.versionNo} · ${top.yucol.banshao.data.statusLabel(item.outcome)}",
                             modifier = Modifier.padding(top = 6.dp),
-                            color = BanshaoColors.InkMuted,
-                            style = MaterialTheme.typography.bodyMedium
+                            color = BanshaoColors.Ink.copy(alpha = 0.62f),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
                         )
                         PrimaryAction(
                             "就它了  →",
                             { viewModel.openDish(item.dish.id, item.versionId) },
                             modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                         )
+                    }
+                } else {
+                    val caseColor = popColor(item.dish.name.hashCode())
+                    PaperCard(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                        onClick = { viewModel.openDish(item.dish.id, item.versionId) },
+                        padding = 14.dp
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            PopMiniCase(color = caseColor, modifier = Modifier.size(56.dp)) {
+                                RemoteImage(
+                                    path = item.dish.coverUrl,
+                                    viewModel = viewModel,
+                                    modifier = Modifier
+                                        .size(42.dp)
+                                        .clip(CircleShape)
+                                        .background(BanshaoColors.Field),
+                                    backgroundColor = BanshaoColors.Field
+                                )
+                            }
+                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                Text(
+                                    item.dish.name,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 17.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    "v${item.versionNo} · ${item.reason}",
+                                    modifier = Modifier.padding(top = 3.dp),
+                                    color = BanshaoColors.Mute,
+                                    fontSize = 12.sp,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Text(
+                                "→",
+                                modifier = Modifier.padding(start = 8.dp),
+                                color = BanshaoColors.Ink,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 22.sp
+                            )
+                        }
                     }
                 }
             }
