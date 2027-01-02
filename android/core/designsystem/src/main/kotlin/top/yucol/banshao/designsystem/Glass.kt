@@ -26,6 +26,12 @@ enum class GlassMode {
     Solid
 }
 
+@Immutable
+enum class GlassFinish {
+    Frosted,
+    Liquid
+}
+
 val LocalGlassMode = staticCompositionLocalOf { GlassMode.Full }
 
 @Composable
@@ -41,35 +47,59 @@ fun GlassSurface(
     backdrop: Backdrop,
     modifier: Modifier = Modifier,
     mode: GlassMode = LocalGlassMode.current,
+    finish: GlassFinish = GlassFinish.Frosted,
     cornerRadius: Dp = 24.dp,
     tint: Color = BanshaoColors.Surface,
     content: @Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     val surfaceModifier = when (mode) {
-        GlassMode.Full -> modifier.drawBackdrop(
-            backdrop = backdrop,
-            shape = { shape },
-            effects = {
-                vibrancy()
-                blur(5.dp.toPx())
-                lens(14.dp.toPx(), 28.dp.toPx())
-            },
-            onDrawSurface = {
-                drawRect(tint.copy(alpha = 0.48f))
-                drawRoundRect(
-                    brush = Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.08f))
-                    ),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius.toPx())
-                )
-                drawRoundRect(
-                    color = Color.White.copy(alpha = 0.72f),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius.toPx()),
-                    style = Stroke(width = 1.dp.toPx())
-                )
-            }
-        )
+        GlassMode.Full -> {
+            val liquid = finish == GlassFinish.Liquid
+            modifier.drawBackdrop(
+                backdrop = backdrop,
+                shape = { shape },
+                effects = {
+                    vibrancy()
+                    if (!liquid) {
+                        blur(5.dp.toPx())
+                    }
+                    lens(
+                        if (liquid) 18.dp.toPx() else 14.dp.toPx(),
+                        if (liquid) 46.dp.toPx() else 28.dp.toPx()
+                    )
+                },
+                onDrawSurface = {
+                    if (liquid) {
+                        drawRect(tint.copy(alpha = 0.16f))
+                        drawRoundRect(
+                            brush = Brush.verticalGradient(
+                                listOf(Color.White.copy(alpha = 0.4f), Color.White.copy(alpha = 0.02f))
+                            ),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius.toPx())
+                        )
+                        drawRoundRect(
+                            color = Color.White.copy(alpha = 0.86f),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius.toPx()),
+                            style = Stroke(width = 1.dp.toPx())
+                        )
+                    } else {
+                        drawRect(tint.copy(alpha = 0.48f))
+                        drawRoundRect(
+                            brush = Brush.verticalGradient(
+                                listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.08f))
+                            ),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius.toPx())
+                        )
+                        drawRoundRect(
+                            color = Color.White.copy(alpha = 0.72f),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius.toPx()),
+                            style = Stroke(width = 1.dp.toPx())
+                        )
+                    }
+                }
+            )
+        }
 
         GlassMode.Reduced -> modifier.drawBackdrop(
             backdrop = backdrop,
